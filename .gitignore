@@ -76,5 +76,6 @@ Makefile
 
 # Executable files
 **/build_console/**
+**/build_sdl/**
 BingoConsole
 BingoDemo

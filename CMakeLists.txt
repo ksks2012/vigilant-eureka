@@ -5,6 +5,11 @@ project(BingoConsoleGame VERSION 1.0.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Find required packages using pkg-config
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL2 REQUIRED sdl2)
+pkg_check_modules(SDL2_TTF REQUIRED SDL2_ttf)
+
 # Include directories
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
 
@@ -47,9 +52,6 @@ endif()
 
 # Build both versions
 # Full SDL version (if SDL is available)
-find_package(SDL2 QUIET)
-find_package(SDL2_ttf QUIET)
-
 if(SDL2_FOUND AND SDL2_TTF_FOUND)
     # Include UI Framework
     add_subdirectory(extracted_libs/ui_framework)
@@ -65,12 +67,14 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/Items/ScoreEnhancer.cpp
         src/Items/EnhancerManager.cpp
         src/Items/SimpleEnhancers.cpp
-        src/UI/BingoBoardUI.cpp
-        src/UI/GameUI.cpp
     )
     
     # Create SDL executable
     add_executable(BingoSDL ${SDL_SOURCES})
+    
+    # Include SDL2 directories
+    target_include_directories(BingoSDL PRIVATE ${SDL2_INCLUDE_DIRS} ${SDL2_TTF_INCLUDE_DIRS})
+    target_include_directories(BingoSDL PRIVATE extracted_libs/ui_framework/include)
     
     # Link libraries
     target_link_libraries(BingoSDL 

@@ -29,18 +29,29 @@ private:
     // UI Components
     std::shared_ptr<UILayoutContainer> mainContainer_;
     std::shared_ptr<UILayoutContainer> leftPanel_;      // Controls panel
-    std::shared_ptr<UILayoutContainer> rightPanel_;     // Bingo board panel
-    std::shared_ptr<UILayoutContainer> boardContainer_; // Grid layout container
+    std::shared_ptr<UILayoutContainer> rightPanel_;     // Game area panel
+    std::shared_ptr<UILayoutContainer> boardPanel_;     // Bingo board container
+    std::shared_ptr<UILayoutContainer> enhancerPanel_;  // Enhancer display area
     std::shared_ptr<UILabel> titleLabel_;
     std::shared_ptr<UILabel> scoreLabel_;
     std::shared_ptr<UILabel> statusLabel_;
+    std::shared_ptr<UILabel> cellInfoLabel_;           // Cell information display
+    std::shared_ptr<UILabel> drawnNumberLabel_;        // Last drawn number display
     std::shared_ptr<UIButton> drawButton_;
     std::shared_ptr<UIButton> redrawButton_;
     std::shared_ptr<UIButton> enhancersButton_;
     std::shared_ptr<UIButton> quitButton_;
     
-    // Board cells (5x5 grid) - using labels for better display
-    std::array<std::array<std::shared_ptr<UILabel>, 5>, 5> boardLabels_;
+    // Board cells (5x5 grid) - using buttons for interaction
+    std::array<std::array<std::shared_ptr<UIButton>, 5>, 5> boardButtons_;
+    
+    // Column and row headers
+    std::array<std::shared_ptr<UILabel>, 5> columnHeaders_;  // B-I-N-G-O
+    std::array<std::shared_ptr<UILabel>, 5> rowHeaders_;     // L-U-C-K-Y
+    
+    // Selected cell tracking
+    int selectedRow_;
+    int selectedCol_;
 
 public:
     BingoApplication() 
@@ -190,73 +201,121 @@ private:
     }
     
     void createUI() {
+        selectedRow_ = -1;
+        selectedCol_ = -1;
+        
         // Create main horizontal layout container (left panel + right panel)
         mainContainer_ = std::make_shared<UILayoutContainer>(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, *sdlManager_);
         mainContainer_->setHorizontalLayout();
         
-        // Create left panel for controls and info
-        leftPanel_ = std::make_shared<UILayoutContainer>(0, 0, 250, WINDOW_HEIGHT, *sdlManager_);
+        // Create left panel for controls and info (width: 280px)
+        leftPanel_ = std::make_shared<UILayoutContainer>(0, 0, 280, WINDOW_HEIGHT, *sdlManager_);
         leftPanel_->setVerticalLayout();
         
         // Create title label
-        titleLabel_ = std::make_shared<UILabel>(0, 0, 240, 40, *sdlManager_, "Bingo Game - Enhanced");
+        titleLabel_ = std::make_shared<UILabel>(0, 0, 270, 40, *sdlManager_, "Enhanced Bingo Game");
         titleLabel_->setTextAlignment(UILabel::TextAlignment::CENTER);
         leftPanel_->addChild(titleLabel_);
         
         // Create score and status labels
-        scoreLabel_ = std::make_shared<UILabel>(0, 0, 240, 30, *sdlManager_, "Score: 0");
+        scoreLabel_ = std::make_shared<UILabel>(0, 0, 270, 30, *sdlManager_, "Score: 0");
         leftPanel_->addChild(scoreLabel_);
         
-        statusLabel_ = std::make_shared<UILabel>(0, 0, 240, 50, *sdlManager_, "Ready to play!");
+        statusLabel_ = std::make_shared<UILabel>(0, 0, 270, 50, *sdlManager_, "Ready to play!");
         leftPanel_->addChild(statusLabel_);
+        
+        // Create drawn number display
+        drawnNumberLabel_ = std::make_shared<UILabel>(0, 0, 270, 50, *sdlManager_, "Last Number: --");
+        drawnNumberLabel_->setTextAlignment(UILabel::TextAlignment::CENTER);
+        leftPanel_->addChild(drawnNumberLabel_);
         
         // Create control buttons
         drawButton_ = std::make_shared<UIButton>(
-            "Draw Number", 0, 0, 220, 40, *sdlManager_,
+            "Draw Number", 0, 0, 250, 40, *sdlManager_,
             [this]() { onDrawNumber(); }
         );
         leftPanel_->addChild(drawButton_);
         
         redrawButton_ = std::make_shared<UIButton>(
-            "Use Redraw", 0, 0, 220, 40, *sdlManager_,
+            "Use Redraw", 0, 0, 250, 40, *sdlManager_,
             [this]() { onUseRedraw(); }
         );
         leftPanel_->addChild(redrawButton_);
         
         enhancersButton_ = std::make_shared<UIButton>(
-            "View Enhancers", 0, 0, 220, 40, *sdlManager_,
+            "View Enhancers", 0, 0, 250, 40, *sdlManager_,
             [this]() { onViewEnhancers(); }
         );
         leftPanel_->addChild(enhancersButton_);
         
+        // Create cell info display
+        cellInfoLabel_ = std::make_shared<UILabel>(0, 0, 270, 60, *sdlManager_, "Select a cell to see info");
+        leftPanel_->addChild(cellInfoLabel_);
+        
         quitButton_ = std::make_shared<UIButton>(
-            "Quit Game", 0, 0, 220, 40, *sdlManager_,
+            "Quit Game", 0, 0, 250, 40, *sdlManager_,
             [this]() { running_ = false; }
         );
         leftPanel_->addChild(quitButton_);
         
-        // Create right panel for bingo board
-        rightPanel_ = std::make_shared<UILayoutContainer>(250, 0, WINDOW_WIDTH - 250, WINDOW_HEIGHT, *sdlManager_);
-        rightPanel_->setGridLayout(5, 5);  // 5x5 grid for bingo board
+        // Create right panel for game area
+        rightPanel_ = std::make_shared<UILayoutContainer>(280, 0, WINDOW_WIDTH - 280, WINDOW_HEIGHT, *sdlManager_);
+        rightPanel_->setVerticalLayout();
         
-        // Create 5x5 board labels with grid layout
-        std::cout << "Creating 5x5 bingo board with grid layout...\n";
+        // Create board panel (compact size)
+        boardPanel_ = std::make_shared<UILayoutContainer>(0, 0, 420, 420, *sdlManager_);
+        boardPanel_->setGridLayout(6, 6); // 6x6 grid (headers + 5x5 board)
+        
+        // Create column headers (B-I-N-G-O)
+        std::array<std::string, 5> columnNames = {"B", "I", "N", "G", "O"};
+        
+        // Top-left corner (empty)
+        auto cornerLabel = std::make_shared<UILabel>(0, 0, 60, 60, *sdlManager_, "");
+        boardPanel_->addChild(cornerLabel);
+        
+        // Column headers
+        for (int col = 0; col < 5; ++col) {
+            columnHeaders_[col] = std::make_shared<UILabel>(0, 0, 60, 60, *sdlManager_, columnNames[col]);
+            columnHeaders_[col]->setTextAlignment(UILabel::TextAlignment::CENTER);
+            boardPanel_->addChild(columnHeaders_[col]);
+        }
+        
+        // Row headers and board cells
+        std::array<std::string, 5> rowNames = {"L", "U", "C", "K", "Y"};
+        
         for (int row = 0; row < 5; ++row) {
+            // Row header
+            rowHeaders_[row] = std::make_shared<UILabel>(0, 0, 60, 60, *sdlManager_, rowNames[row]);
+            rowHeaders_[row]->setTextAlignment(UILabel::TextAlignment::CENTER);
+            boardPanel_->addChild(rowHeaders_[row]);
+            
+            // Board cells
             for (int col = 0; col < 5; ++col) {
-                std::cout << "Creating label at (" << row << "," << col << ")\n";
+                std::cout << "Creating button at (" << row << "," << col << ")\n";
                 
-                boardLabels_[row][col] = std::make_shared<UILabel>(
-                    0, 0, 80, 80, *sdlManager_, std::to_string(row * 5 + col + 1)
+                boardButtons_[row][col] = std::make_shared<UIButton>(
+                    std::to_string(row * 5 + col + 1), 0, 0, 60, 60, *sdlManager_,
+                    [this, row, col]() { onBoardCellClick(row, col); }
                 );
                 
-                boardLabels_[row][col]->setTextAlignment(UILabel::TextAlignment::CENTER);
+                // Set default colors
+                boardButtons_[row][col]->setColors(
+                    {100, 100, 100, 255}, // Gray background
+                    {255, 255, 255, 255}, // White text
+                    {50, 50, 50, 255}     // Dark border
+                );
                 
-                // Note: UILabel doesn't have setColors method
-                // Colors will be handled by the framework
-                
-                rightPanel_->addChild(boardLabels_[row][col]);
+                boardPanel_->addChild(boardButtons_[row][col]);
             }
         }
+        
+        rightPanel_->addChild(boardPanel_);
+        
+        // Create enhancer panel (reserved space)
+        enhancerPanel_ = std::make_shared<UILayoutContainer>(0, 420, WINDOW_WIDTH - 280, WINDOW_HEIGHT - 420, *sdlManager_);
+        auto enhancerPlaceholder = std::make_shared<UILabel>(0, 0, 400, 100, *sdlManager_, "Enhancers will be displayed here");
+        enhancerPanel_->addChild(enhancerPlaceholder);
+        rightPanel_->addChild(enhancerPanel_);
         
         // Add left and right panels to main container
         mainContainer_->addChild(leftPanel_);
@@ -266,6 +325,8 @@ private:
         mainContainer_->layout();
         leftPanel_->layout();
         rightPanel_->layout();
+        boardPanel_->layout();
+        enhancerPanel_->layout();
         
         // DO NOT call layout() - we want absolute positioning
         
@@ -288,7 +349,7 @@ private:
                            " | Health: " + std::to_string(game_->getPlayerHealth());
         statusLabel_->setText(status);
         
-        // Update board labels
+        // Update board buttons
         auto board = game_->getPlayerBoard();
         for (int row = 0; row < 5; ++row) {
             for (int col = 0; col < 5; ++col) {
@@ -301,14 +362,29 @@ private:
                     cellText = std::to_string(cell.getNumber());
                 }
                 
-                // Add prefix to show matched state since we can't change colors easily
+                boardButtons_[row][col]->setText(cellText);
+                
+                // Change button color based on matched state and selection
+                SDL_Color backgroundColor, textColor, borderColor;
+                
                 if (cell.isMatched()) {
-                    cellText = "[X] " + cellText;
+                    // Matched cells - green
+                    backgroundColor = {0, 150, 0, 255};    // Green background
+                    textColor = {255, 255, 255, 255};      // White text
+                    borderColor = {0, 100, 0, 255};        // Dark green border
+                } else if (row == selectedRow_ && col == selectedCol_) {
+                    // Selected cell - blue
+                    backgroundColor = {50, 100, 200, 255}; // Blue background
+                    textColor = {255, 255, 255, 255};      // White text
+                    borderColor = {20, 60, 150, 255};      // Dark blue border
                 } else {
-                    cellText = "[ ] " + cellText;
+                    // Normal cells - gray
+                    backgroundColor = {100, 100, 100, 255}; // Gray background
+                    textColor = {255, 255, 255, 255};       // White text
+                    borderColor = {50, 50, 50, 255};        // Dark border
                 }
                 
-                boardLabels_[row][col]->setText(cellText);
+                boardButtons_[row][col]->setColors(backgroundColor, textColor, borderColor);
             }
         }
         
@@ -320,7 +396,20 @@ private:
     
     // Event handlers
     void onDrawNumber() {
+        int drawnNumber = -1;
+        
+        // Capture the drawn number before calling drawNumber
+        // We'll need to modify the game to return the drawn number
         if (game_->drawNumber()) {
+            // Get the last drawn number from the NumberDrawer
+            auto numberDrawer = game_->getNumberDrawer();
+            if (numberDrawer && !numberDrawer->getDrawnNumbers().empty()) {
+                drawnNumber = numberDrawer->getDrawnNumbers().back();
+                
+                // Update the drawn number display
+                drawnNumberLabel_->setText("Last Number: " + std::to_string(drawnNumber));
+            }
+            
             updateUI();
         }
     }
@@ -350,14 +439,42 @@ private:
     }
     
     void onBoardCellClick(int row, int col) {
+        // Update selected cell
+        selectedRow_ = row;
+        selectedCol_ = col;
+        
+        // Get cell information
         auto board = game_->getPlayerBoard();
         const auto& cell = board->getCell(row, col);
         
-        std::cout << "\n=== CELL (" << (row + 1) << "," << (col + 1) << ") ===\n";
-        std::cout << "Number: " << cell.getNumber() << "\n";
+        // Display cell info in the left panel
+        std::string cellInfo = "Selected Cell:\n";
+        cellInfo += "Position: " + std::string(1, "LUCKY"[row]) + std::string(1, "BINGO"[col]) + "\n";
+        cellInfo += "Number: ";
+        
+        if (cell.getType() == CellType::FREE) {
+            cellInfo += "FREE\n";
+        } else {
+            cellInfo += std::to_string(cell.getNumber()) + "\n";
+        }
+        
+        cellInfo += "Status: " + std::string(cell.isMatched() ? "Matched" : "Available") + "\n";
+        
+        if (cell.isMatched()) {
+            cellInfo += "Score Contribution: Active";
+        }
+        
+        cellInfoLabel_->setText(cellInfo);
+        
+        // Update UI to show selection
+        updateUI();
+        
+        // Also print to console for debugging
+        std::cout << "\n=== CELL SELECTED ===\n";
+        std::cout << "Position: " << "LUCKY"[row] << "BINGO"[col] << " (" << (row + 1) << "," << (col + 1) << ")\n";
+        std::cout << "Number: " << (cell.getType() == CellType::FREE ? "FREE" : std::to_string(cell.getNumber())) << "\n";
         std::cout << "Matched: " << (cell.isMatched() ? "Yes" : "No") << "\n";
-        std::cout << "Type: " << (cell.getType() == CellType::FREE ? "FREE" : "NUMBER") << "\n";
-        std::cout << "=================\n";
+        std::cout << "==================\n";
     }
     
     void cleanup() {
@@ -365,20 +482,31 @@ private:
         mainContainer_.reset();
         leftPanel_.reset();
         rightPanel_.reset();
-        boardContainer_.reset();
+        boardPanel_.reset();
+        enhancerPanel_.reset();
         titleLabel_.reset();
         scoreLabel_.reset();
         statusLabel_.reset();
+        cellInfoLabel_.reset();
+        drawnNumberLabel_.reset();
         drawButton_.reset();
         redrawButton_.reset();
         enhancersButton_.reset();
         quitButton_.reset();
         
-        // Clean up board labels
-        for (auto& row : boardLabels_) {
-            for (auto& label : row) {
-                label.reset();
+        // Clean up board buttons
+        for (auto& row : boardButtons_) {
+            for (auto& button : row) {
+                button.reset();
             }
+        }
+        
+        // Clean up headers
+        for (auto& header : columnHeaders_) {
+            header.reset();
+        }
+        for (auto& header : rowHeaders_) {
+            header.reset();
         }
         
         // Clean up managers

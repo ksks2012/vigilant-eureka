@@ -249,7 +249,9 @@ private:
         leftPanel_->addChild(enhancersButton_);
         
         // Create cell info display
-        cellInfoLabel_ = std::make_shared<UILabel>(0, 0, 270, 60, *sdlManager_, "Select a cell to see info");
+        cellInfoLabel_ = std::make_shared<UILabel>(0, 0, 270, 120, *sdlManager_, "Select a cell to see info");
+        cellInfoLabel_->setWordWrap(true);  // Enable multi-line text display
+        cellInfoLabel_->setTextAlignment(UILabel::TextAlignment::LEFT);
         leftPanel_->addChild(cellInfoLabel_);
         
         quitButton_ = std::make_shared<UIButton>(
@@ -448,21 +450,26 @@ private:
         const auto& cell = board->getCell(row, col);
         
         // Display cell info in the left panel
-        std::string cellInfo = "Selected Cell:\n";
-        cellInfo += "Position: " + std::string(1, "LUCKY"[row]) + std::string(1, "BINGO"[col]) + "\n";
+        std::string cellInfo = "=== Selected Cell ===\n";
+        cellInfo += "Position: " + std::string(1, "LUCKY"[row]) + "-" + std::string(1, "BINGO"[col]) + "\n";
+        cellInfo += "Coordinates: (" + std::to_string(row + 1) + "," + std::to_string(col + 1) + ")\n";
         cellInfo += "Number: ";
         
         if (cell.getType() == CellType::FREE) {
-            cellInfo += "FREE\n";
+            cellInfo += "FREE (Center)\n";
         } else {
             cellInfo += std::to_string(cell.getNumber()) + "\n";
         }
         
-        cellInfo += "Status: " + std::string(cell.isMatched() ? "Matched" : "Available") + "\n";
+        cellInfo += "Status: " + std::string(cell.isMatched() ? "Matched ✓" : "Available") + "\n";
         
         if (cell.isMatched()) {
-            cellInfo += "Score Contribution: Active";
+            cellInfo += "Score: Contributing\n";
+        } else {
+            cellInfo += "Score: Not yet scored\n";
         }
+        
+        cellInfo += "====================";
         
         cellInfoLabel_->setText(cellInfo);
         

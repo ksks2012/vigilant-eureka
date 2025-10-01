@@ -1,0 +1,126 @@
+#pragma once
+
+#include "BingoBoard.h"
+#include "NumberDrawer.h"
+#include "../Items/EnhancerManager.h"
+#include <memory>
+#include <string>
+
+enum class GameState {
+    MENU,
+    PLAYING,
+    PAUSED,
+    INVENTORY,
+    GAME_OVER,
+    VICTORY
+};
+
+enum class RoomType {
+    NORMAL_BATTLE,
+    ELITE_BATTLE,
+    BOSS_BATTLE,
+    REST,
+    SHOP,
+    EVENT,
+    TRAP,
+    TREASURE,
+    FAST_DRAW,
+    NUMBER_STORM
+};
+
+class BingoGame {
+private:
+    std::unique_ptr<BingoBoard> playerBoard_;
+    std::unique_ptr<NumberDrawer> numberDrawer_;
+    std::unique_ptr<EnhancerManager> enhancerManager_;
+    
+    GameState gameState_;
+    RoomType currentRoomType_;
+    
+    // Game stats
+    int playerHealth_;
+    int maxPlayerHealth_;
+    int playerShield_;
+    int currentScore_;
+    int highScore_;
+    int turnsRemaining_;
+    int maxTurns_;
+    
+    // Room stats
+    int roomsCleared_;
+    int currentFloor_;
+    int maxFloors_;
+    
+    // Game mechanics
+    bool canRedrawCurrentNumber_;
+    int redrawCharges_;
+    float luckMultiplier_;
+    
+public:
+    BingoGame();
+    ~BingoGame() = default;
+    
+    // Game lifecycle
+    void initialize();
+    void startNewGame();
+    void reset();
+    void update(float deltaTime);
+    
+    // Game actions
+    bool drawNumber();
+    bool processNumberMatch(int number);
+    void nextTurn();
+    void endRoom();
+    void startNewRoom(RoomType roomType);
+    
+    // Player actions
+    bool useRedraw();
+    bool addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer);
+    bool removeEnhancer(size_t index);
+    void showShop();
+    
+    // Game state
+    GameState getGameState() const { return gameState_; }
+    void setGameState(GameState state) { gameState_ = state; }
+    bool isGameOver() const;
+    bool isVictory() const;
+    
+    // Getters
+    BingoBoard* getPlayerBoard() const { return playerBoard_.get(); }
+    NumberDrawer* getNumberDrawer() const { return numberDrawer_.get(); }
+    EnhancerManager* getEnhancerManager() const { return enhancerManager_.get(); }
+    
+    int getPlayerHealth() const { return playerHealth_; }
+    int getMaxPlayerHealth() const { return maxPlayerHealth_; }
+    int getPlayerShield() const { return playerShield_; }
+    int getCurrentScore() const { return currentScore_; }
+    int getHighScore() const { return highScore_; }
+    int getTurnsRemaining() const { return turnsRemaining_; }
+    int getMaxTurns() const { return maxTurns_; }
+    int getRoomsCleared() const { return roomsCleared_; }
+    int getCurrentFloor() const { return currentFloor_; }
+    int getRedrawCharges() const { return redrawCharges_; }
+    
+    // Room info
+    RoomType getCurrentRoomType() const { return currentRoomType_; }
+    std::string getRoomTypeString() const;
+    std::string getRoomDescription() const;
+    
+    // Utility
+    void printGameState() const;
+    void printStats() const;
+    std::string getGameStateString() const;
+    
+    // Scoring and effects
+    void addScore(int points);
+    void takeDamage(int damage);
+    void heal(int amount);
+    void addShield(int amount);
+    void addRedrawCharge();
+    
+private:
+    void processLineCompletions();
+    void checkGameEndConditions();
+    void applyRoomEffects();
+    std::string getGameStateStringInternal() const;
+};

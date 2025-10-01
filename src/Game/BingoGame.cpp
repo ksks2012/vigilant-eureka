@@ -1,0 +1,430 @@
+#include "Game/BingoGame.h"
+#include <iostream>
+#include <algorithm>
+#include <sstream>
+
+BingoGame::BingoGame()
+    : playerBoard_(std::make_unique<BingoBoard>()),
+      numberDrawer_(std::make_unique<NumberDrawer>()),
+      enhancerManager_(std::make_unique<EnhancerManager>()),
+      gameState_(GameState::MENU),
+      currentRoomType_(RoomType::NORMAL_BATTLE),
+      playerHealth_(100),
+      maxPlayerHealth_(100),
+      playerShield_(0),
+      currentScore_(0),
+      highScore_(0),
+      turnsRemaining_(10),
+      maxTurns_(10),
+      roomsCleared_(0),
+      currentFloor_(1),
+      maxFloors_(3),
+      canRedrawCurrentNumber_(false),
+      redrawCharges_(0),
+      luckMultiplier_(1.0f) {
+}
+
+void BingoGame::initialize() {
+    // Add some starting enhancers
+    auto goldCoin = enhancerManager_->createEnhancer("GoldCoin");
+    auto luckyStar = enhancerManager_->createEnhancer("LuckyStar");
+    
+    if (goldCoin) enhancerManager_->addEnhancer(goldCoin);
+    if (luckyStar) enhancerManager_->addEnhancer(luckyStar);
+}
+
+void BingoGame::startNewGame() {
+    reset();
+    gameState_ = GameState::PLAYING;
+    startNewRoom(RoomType::NORMAL_BATTLE);
+    
+    std::cout << "=== NEW BINGO GAME STARTED ===\n";
+    printGameState();
+}
+
+void BingoGame::reset() {
+    playerBoard_->reset();
+    numberDrawer_->reset();
+    
+    playerHealth_ = maxPlayerHealth_;
+    playerShield_ = 0;
+    currentScore_ = 0;
+    turnsRemaining_ = maxTurns_;
+    roomsCleared_ = 0;
+    currentFloor_ = 1;
+    canRedrawCurrentNumber_ = false;
+    redrawCharges_ = 0;
+    luckMultiplier_ = 1.0f;
+    
+    gameState_ = GameState::MENU;
+}
+
+void BingoGame::update(float deltaTime) {
+    // Update game logic based on current state
+    switch (gameState_) {
+        case GameState::PLAYING:
+            checkGameEndConditions();
+            break;
+            
+        case GameState::GAME_OVER:
+        case GameState::VICTORY:
+            // Game ended, wait for player input to restart
+            break;
+            
+        default:
+            break;
+    }
+}
+
+bool BingoGame::drawNumber() {
+    if (gameState_ != GameState::PLAYING || turnsRemaining_ <= 0) {
+        return false;
+    }
+    
+    int drawnNumber = numberDrawer_->drawNumber();
+    if (drawnNumber == -1) {
+        std::cout << "No more numbers to draw!\n";
+        return false;
+    }
+    
+    std::cout << "\n=== NUMBER DRAWN: " << numberDrawer_->getCurrentNumberString() << " ===\n";
+    
+    // Process the number match
+    bool matched = processNumberMatch(drawnNumber);
+    
+    if (matched) {
+        std::cout << "Number matched on player board!\n";
+        processLineCompletions();
+    } else {
+        std::cout << "No match on player board.\n";
+    }
+    
+    // Move to next turn
+    nextTurn();
+    
+    return true;
+}
+
+bool BingoGame::processNumberMatch(int number) {
+    bool matched = playerBoard_->matchNumber(number);
+    
+    if (matched) {
+        // Process cell scoring through enhancers
+        int baseScore = 10; // Base score per matched cell
+        int enhancedScore = enhancerManager_->processCellMatched(baseScore);
+        
+        // Update total score
+        currentScore_ += enhancedScore;
+        
+        std::cout << "Cell matched! Score: " << enhancedScore << " (Total: " << currentScore_ << ")\n";
+    }
+    
+    return matched;
+}
+
+void BingoGame::nextTurn() {
+    turnsRemaining_--;
+    enhancerManager_->processTurnEnd();
+    
+    std::cout << "Turn ended. " << turnsRemaining_ << " turns remaining.\n";
+    
+    if (turnsRemaining_ <= 0) {
+        endRoom();
+    }
+}
+
+void BingoGame::endRoom() {
+    std::cout << "\n=== ROOM COMPLETED ===\n";
+    std::cout << "Final Score: " << currentScore_ << "\n";
+    
+    roomsCleared_++;
+    
+    // Check if we should advance to next floor
+    if (roomsCleared_ % 3 == 0) {
+        currentFloor_++;
+        std::cout << "Advancing to Floor " << currentFloor_ << "!\n";
+    }
+    
+    // Check victory condition
+    if (currentFloor_ > maxFloors_) {
+        gameState_ = GameState::VICTORY;
+        return;
+    }
+    
+    // Start next room (simplified logic for MVP)
+    RoomType nextRoom = (roomsCleared_ % 3 == 0) ? RoomType::BOSS_BATTLE : RoomType::NORMAL_BATTLE;
+    
+    // For now, go to rest room first
+    gameState_ = GameState::INVENTORY; // Let player manage inventory
+}
+
+void BingoGame::startNewRoom(RoomType roomType) {
+    currentRoomType_ = roomType;
+    turnsRemaining_ = maxTurns_;
+    
+    // Apply room-specific effects
+    applyRoomEffects();
+    
+    std::cout << "\n=== ENTERING " << getRoomTypeString() << " ===\n";
+    std::cout << getRoomDescription() << "\n";
+    
+    // Reset board for new room
+    playerBoard_->reset();
+    numberDrawer_->reset();
+}
+
+bool BingoGame::useRedraw() {
+    if (redrawCharges_ <= 0 || !numberDrawer_->hasCurrentNumber()) {
+        return false;
+    }
+    
+    std::cout << "Using redraw! Drawing new number...\n";
+    redrawCharges_--;
+    
+    int newNumber = numberDrawer_->drawNumber();
+    if (newNumber != -1) {
+        std::cout << "New number: " << numberDrawer_->getCurrentNumberString() << "\n";
+        return true;
+    }
+    
+    return false;
+}
+
+bool BingoGame::addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer) {
+    if (!enhancer) {
+        return false;
+    }
+    
+    bool success = enhancerManager_->addEnhancer(enhancer);
+    if (success) {
+        std::cout << "Added enhancer: " << enhancer->getName() << "\n";
+    } else {
+        std::cout << "Cannot add enhancer - maximum limit reached!\n";
+    }
+    
+    return success;
+}
+
+bool BingoGame::removeEnhancer(size_t index) {
+    if (index >= enhancerManager_->getEnhancerCount()) {
+        return false;
+    }
+    
+    enhancerManager_->removeEnhancer(index);
+    return true;
+}
+
+void BingoGame::showShop() {
+    std::cout << "\n=== ENHANCER SHOP ===\n";
+    
+    auto shopEnhancers = enhancerManager_->generateShopEnhancers(3);
+    
+    for (size_t i = 0; i < shopEnhancers.size(); ++i) {
+        const auto& enhancer = shopEnhancers[i];
+        std::cout << (i + 1) << ". " << enhancer->getName() 
+                  << " - " << enhancer->getDescription()
+                  << " (Cost: " << enhancer->getCost() << ")\n";
+    }
+    
+    std::cout << "\nCurrent enhancers: " << enhancerManager_->getEnhancerCount() << "/5\n";
+}
+
+bool BingoGame::isGameOver() const {
+    return playerHealth_ <= 0 || gameState_ == GameState::GAME_OVER;
+}
+
+bool BingoGame::isVictory() const {
+    return gameState_ == GameState::VICTORY || currentFloor_ > maxFloors_;
+}
+
+std::string BingoGame::getRoomTypeString() const {
+    switch (currentRoomType_) {
+        case RoomType::NORMAL_BATTLE: return "NORMAL BATTLE";
+        case RoomType::ELITE_BATTLE: return "ELITE BATTLE";
+        case RoomType::BOSS_BATTLE: return "BOSS BATTLE";
+        case RoomType::REST: return "REST ROOM";
+        case RoomType::SHOP: return "SHOP";
+        case RoomType::EVENT: return "EVENT";
+        case RoomType::TRAP: return "TRAP ROOM";
+        case RoomType::TREASURE: return "TREASURE ROOM";
+        case RoomType::FAST_DRAW: return "FAST DRAW ROOM";
+        case RoomType::NUMBER_STORM: return "NUMBER STORM ROOM";
+        default: return "UNKNOWN";
+    }
+}
+
+std::string BingoGame::getRoomDescription() const {
+    switch (currentRoomType_) {
+        case RoomType::NORMAL_BATTLE:
+            return "Defeat the enemy by reaching 200 points or completing a line!";
+        case RoomType::ELITE_BATTLE:
+            return "Elite enemy! Reach 400 points or complete multiple lines!";
+        case RoomType::BOSS_BATTLE:
+            return "BOSS FIGHT! Complete specific line patterns to win!";
+        case RoomType::REST:
+            return "Rest and reorganize your items.";
+        case RoomType::SHOP:
+            return "Purchase new items with your score points.";
+        default:
+            return "Face the challenge ahead!";
+    }
+}
+
+void BingoGame::addScore(int points) {
+    currentScore_ += points;
+    highScore_ = std::max(highScore_, currentScore_);
+}
+
+void BingoGame::takeDamage(int damage) {
+    int actualDamage = damage;
+    
+    // Shield absorbs damage first
+    if (playerShield_ > 0) {
+        int shieldAbsorbed = std::min(playerShield_, actualDamage);
+        playerShield_ -= shieldAbsorbed;
+        actualDamage -= shieldAbsorbed;
+        std::cout << "Shield absorbed " << shieldAbsorbed << " damage. ";
+    }
+    
+    // Apply remaining damage to health
+    if (actualDamage > 0) {
+        playerHealth_ -= actualDamage;
+        playerHealth_ = std::max(0, playerHealth_);
+        std::cout << "Took " << actualDamage << " damage. ";
+    }
+    
+    std::cout << "HP: " << playerHealth_ << "/" << maxPlayerHealth_;
+    if (playerShield_ > 0) {
+        std::cout << " (+" << playerShield_ << " shield)";
+    }
+    std::cout << "\n";
+}
+
+void BingoGame::heal(int amount) {
+    int oldHealth = playerHealth_;
+    playerHealth_ = std::min(maxPlayerHealth_, playerHealth_ + amount);
+    int actualHeal = playerHealth_ - oldHealth;
+    
+    if (actualHeal > 0) {
+        std::cout << "Healed " << actualHeal << " HP. Current: " << playerHealth_ << "/" << maxPlayerHealth_ << "\n";
+    }
+}
+
+void BingoGame::addShield(int amount) {
+    playerShield_ += amount;
+    std::cout << "Gained " << amount << " shield. Total shield: " << playerShield_ << "\n";
+}
+
+void BingoGame::addRedrawCharge() {
+    redrawCharges_++;
+    std::cout << "Gained redraw charge. Total: " << redrawCharges_ << "\n";
+}
+
+void BingoGame::processLineCompletions() {
+    auto newLines = playerBoard_->checkForNewLines();
+    
+    for (const auto& line : newLines) {
+        std::cout << "LINE COMPLETED: " << line.name << "!\n";
+        
+        // Process line completion through enhancers
+        float enhancedMultiplier = enhancerManager_->processLineCompleted(line.multiplier);
+        int enhancedBonus = enhancerManager_->processLineBonus(line.scoreBonus);
+        
+        std::cout << "Enhanced Multiplier: x" << enhancedMultiplier << ", Enhanced Bonus: +" << enhancedBonus << " points\n";
+        
+        // Apply enhanced scoring
+        int lineScore = static_cast<int>(enhancedBonus * enhancedMultiplier);
+        currentScore_ += lineScore;
+        
+        std::cout << "Line Score: " << lineScore << " (Total: " << currentScore_ << ")\n";
+    }
+}
+
+void BingoGame::checkGameEndConditions() {    
+    if (playerBoard_->isBingo()) {
+        std::cout << "\n=== FULL BINGO ACHIEVED! ===\n";
+        
+        // Apply full bingo bonus through enhancers
+        int fullBingoBonus = enhancerManager_->processLineBonus(500);
+        currentScore_ += fullBingoBonus;
+        
+        std::cout << "Full bingo bonus: " << fullBingoBonus << " points!\n";
+        std::cout << "Final Score: " << currentScore_ << "\n";
+        
+        endRoom();
+        return;
+    }
+}
+
+
+
+void BingoGame::applyRoomEffects() {
+    switch (currentRoomType_) {
+        case RoomType::FAST_DRAW:
+            // Double the number draws per turn
+            std::cout << "Fast Draw Room: Numbers will be drawn more frequently!\n";
+            break;
+            
+        case RoomType::TRAP:
+            // Reduced health
+            takeDamage(10);
+            std::cout << "Trap Room: You triggered a trap!\n";
+            break;
+            
+        case RoomType::TREASURE:
+            // Extra enhancer
+            if (enhancerManager_->canAddEnhancer()) {
+                auto treasureEnhancer = enhancerManager_->createEnhancer("GoldCoin");
+                if (treasureEnhancer) {
+                    enhancerManager_->addEnhancer(treasureEnhancer);
+                    std::cout << "Treasure Room: Found a " << treasureEnhancer->getName() << " enhancer!\n";
+                }
+            } else {
+                std::cout << "Treasure Room: Found treasure but no space for enhancers!\n";
+            }
+            break;
+    }
+}
+
+void BingoGame::printGameState() const {
+    std::cout << "\n" << getGameStateString() << "\n";
+}
+
+void BingoGame::printStats() const {
+    std::cout << "=== PLAYER STATS ===\n";
+    std::cout << "Health: " << playerHealth_ << "/" << maxPlayerHealth_;
+    if (playerShield_ > 0) {
+        std::cout << " (+" << playerShield_ << " shield)";
+    }
+    std::cout << "\n";
+    std::cout << "Score: " << currentScore_ << " (High: " << highScore_ << ")\n";
+    std::cout << "Floor: " << currentFloor_ << "/" << maxFloors_ << "\n";
+    std::cout << "Rooms Cleared: " << roomsCleared_ << "\n";
+    std::cout << "Turns Left: " << turnsRemaining_ << "/" << maxTurns_ << "\n";
+    std::cout << "Redraw Charges: " << redrawCharges_ << "\n";
+}
+
+std::string BingoGame::getGameStateString() const {
+    return getGameStateStringInternal();
+}
+
+std::string BingoGame::getGameStateStringInternal() const {
+    std::ostringstream oss;
+    oss << "=== BINGO GAME STATE ===\n";
+    oss << "Room: " << getRoomTypeString() << " (Floor " << currentFloor_ << ")\n";
+    oss << "Health: " << playerHealth_ << "/" << maxPlayerHealth_;
+    if (playerShield_ > 0) {
+        oss << " (+" << playerShield_ << " shield)";
+    }
+    oss << "\n";
+    oss << "Score: " << currentScore_ << "\n";
+    oss << "Turns Left: " << turnsRemaining_ << "/" << maxTurns_ << "\n";
+    
+    if (numberDrawer_->hasCurrentNumber()) {
+        oss << "Current Number: " << numberDrawer_->getCurrentNumberString() << "\n";
+    }
+    
+    oss << "\n" << playerBoard_->getBoardString();
+    
+    return oss.str();
+}

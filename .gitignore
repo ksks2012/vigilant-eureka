@@ -75,3 +75,6 @@ Makefile
 *.json
 
 # Executable files
+**/build_console/**
+BingoConsole
+BingoDemo

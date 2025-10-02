@@ -67,9 +67,11 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/Items/ScoreEnhancer.cpp
         src/Items/EnhancerManager.cpp
         src/Items/SimpleEnhancers.cpp
+        src/UI/BingoUI.cpp
+        src/UI/BingoEventHandler.cpp
     )
     
-    # Create SDL executable
+    # Create SDL executable (now using refactored architecture)
     add_executable(BingoSDL ${SDL_SOURCES})
     
     # Include SDL2 directories

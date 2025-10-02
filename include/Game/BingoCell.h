@@ -30,7 +30,7 @@ public:
     int getNumber() const { return number_; }
     CellType getType() const { return type_; }
     CellState getState() const { return state_; }
-    bool isMatched() const { return state_ == CellState::MATCHED; }
+    bool isMatched() const { return state_ == CellState::MATCHED || state_ == CellState::ACTIVATED; }
     bool isHighlighted() const { return isHighlighted_; }
     int getBaseScore() const { return baseScore_; }
     

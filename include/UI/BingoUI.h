@@ -55,6 +55,10 @@ private:
     std::vector<std::shared_ptr<UILabel>> historyLabels_;
     std::vector<std::shared_ptr<UIButton>> enhancerButtons_;
     
+    // History tracking for performance optimization
+    size_t lastDrawnCount_;
+    static constexpr int MAX_HISTORY_DISPLAY = 10;
+    
     // Selection state
     int selectedRow_;
     int selectedCol_;
@@ -90,6 +94,12 @@ public:
     void updateDrawHistory();
     void updateEnhancerDisplay();
     void updateTooltip();
+    
+    // History management helpers
+    void rebuildHistoryDisplay(const std::vector<int>& drawnNumbers);
+    void addHistoryEntry(int number, size_t index, size_t totalCount);
+    void updateHistoryColors(size_t totalCount);
+    std::string formatDrawnNumber(int number);
     
     // Rendering
     void render();

@@ -7,7 +7,7 @@ constexpr int WINDOW_HEIGHT = 768;
 
 BingoUI::BingoUI(SDLManager& sdlManager, std::shared_ptr<BingoGame> game)
     : sdlManager_(sdlManager), game_(game), selectedRow_(-1), selectedCol_(-1),
-      mouseX_(0), mouseY_(0), showingTooltip_(false) {
+      mouseX_(0), mouseY_(0), showingTooltip_(false), lastDrawnCount_(0) {
 }
 
 BingoUI::~BingoUI() = default;
@@ -360,47 +360,37 @@ void BingoUI::updateDrawHistory() {
     if (!numberDrawer) return;
     
     const auto& drawnNumbers = numberDrawer->getDrawnNumbers();
+    size_t currentDrawnCount = drawnNumbers.size();
     
-    // Clear existing history labels from container and vector
-    historyContainer_->clearChildren();
-    historyLabels_.clear();
-    
-    // Get the last 10 drawn numbers
-    int startIndex = std::max(0, static_cast<int>(drawnNumbers.size()) - 10);
-    
-    for (int i = startIndex; i < static_cast<int>(drawnNumbers.size()); ++i) {
-        int number = drawnNumbers[i];
-        std::string numberText = std::to_string(number);
-        
-        // Add column prefix for clarity
-        if (number >= 1 && number <= 15) numberText = "B-" + numberText;
-        else if (number >= 16 && number <= 30) numberText = "I-" + numberText;
-        else if (number >= 31 && number <= 45) numberText = "N-" + numberText;
-        else if (number >= 46 && number <= 60) numberText = "G-" + numberText;
-        else if (number >= 61 && number <= 75) numberText = "O-" + numberText;
-        
-        auto historyLabel = std::make_shared<UILabel>(0, 0, 280, 25, sdlManager_, numberText);
-        historyLabel->setTextAlignment(UILabel::TextAlignment::CENTER);
-        
-        // Color code based on recency (newer = brighter)
-        if (i == static_cast<int>(drawnNumbers.size()) - 1) {
-            // Most recent - bright yellow
-            historyLabel->setBackgroundColor({255, 255, 0, 255});
-            historyLabel->setTextColor({0, 0, 0, 255});
-        } else if (i >= static_cast<int>(drawnNumbers.size()) - 3) {
-            // Recent - light yellow
-            historyLabel->setBackgroundColor({255, 255, 150, 255});
-            historyLabel->setTextColor({0, 0, 0, 255});
-        } else {
-            // Older - light gray
-            historyLabel->setBackgroundColor({200, 200, 200, 255});
-            historyLabel->setTextColor({0, 0, 0, 255});
-        }
-        
-        // Add to container and track in vector
-        historyContainer_->addChild(historyLabel);
-        historyLabels_.push_back(historyLabel);
+    // Early return if no new numbers have been drawn (Performance optimization)
+    if (currentDrawnCount == lastDrawnCount_) {
+        return;
     }
+    
+    // If this is the first time or we need to rebuild (e.g., game restart)
+    if (lastDrawnCount_ == 0 || currentDrawnCount < lastDrawnCount_) {
+        rebuildHistoryDisplay(drawnNumbers);
+        lastDrawnCount_ = currentDrawnCount;
+        return;
+    }
+    
+    // Add only new numbers (efficient incremental update)
+    for (size_t i = lastDrawnCount_; i < currentDrawnCount; ++i) {
+        addHistoryEntry(drawnNumbers[i], i, currentDrawnCount);
+    }
+    
+    // Remove old entries if we exceed the maximum display count
+    // Since newest are at the front, remove from the back (oldest)
+    while (historyLabels_.size() > MAX_HISTORY_DISPLAY) {
+        auto oldestLabel = historyLabels_.back();
+        historyContainer_->removeChild(oldestLabel);
+        historyLabels_.pop_back();
+    }
+    
+    // Update colors for all entries to reflect new recency
+    updateHistoryColors(currentDrawnCount);
+    
+    lastDrawnCount_ = currentDrawnCount;
     
     // Trigger layout update
     if (historyContainer_) {
@@ -535,4 +525,87 @@ void BingoUI::setDrawnNumberText(const std::string& text) {
     if (drawnNumberLabel_) {
         drawnNumberLabel_->setText(text);
     }
+}
+
+// History management helper methods
+
+void BingoUI::rebuildHistoryDisplay(const std::vector<int>& drawnNumbers) {
+    // Clear existing history completely
+    historyContainer_->clearChildren();
+    historyLabels_.clear();
+    
+    // Calculate how many numbers to show (up to MAX_HISTORY_DISPLAY)
+    size_t totalNumbers = drawnNumbers.size();
+    size_t startIndex = (totalNumbers > MAX_HISTORY_DISPLAY) ? 
+                       totalNumbers - MAX_HISTORY_DISPLAY : 0;
+    
+    // Build labels in reverse order for stack display (newest first in vector)
+    for (size_t i = totalNumbers; i > startIndex; --i) {
+        size_t actualIndex = i - 1;  // Convert to 0-based index
+        std::string numberText = formatDrawnNumber(drawnNumbers[actualIndex]);
+        
+        auto historyLabel = std::make_shared<UILabel>(0, 0, 280, 25, sdlManager_, numberText);
+        historyLabel->setTextAlignment(UILabel::TextAlignment::CENTER);
+        
+        historyLabels_.push_back(historyLabel);
+    }
+    
+    // Add all labels to container (this will display newest at top, oldest at bottom)
+    for (const auto& label : historyLabels_) {
+        historyContainer_->addChild(label);
+    }
+    
+    // Update colors based on recency
+    updateHistoryColors(totalNumbers);
+}
+
+void BingoUI::addHistoryEntry(int number, size_t index, size_t totalCount) {
+    std::string numberText = formatDrawnNumber(number);
+    
+    auto historyLabel = std::make_shared<UILabel>(0, 0, 280, 25, sdlManager_, numberText);
+    historyLabel->setTextAlignment(UILabel::TextAlignment::CENTER);
+    
+    // Add to the beginning of vector (newest first for stack display)
+    historyLabels_.insert(historyLabels_.begin(), historyLabel);
+    
+    // Rebuild container to achieve stack order (newest at top)
+    historyContainer_->clearChildren();
+    for (const auto& label : historyLabels_) {
+        historyContainer_->addChild(label);
+    }
+}
+
+void BingoUI::updateHistoryColors(size_t totalCount) {
+    // Update colors for all history labels based on their position
+    // Index 0 = newest (top), higher indices = older (bottom)
+    for (size_t i = 0; i < historyLabels_.size(); ++i) {
+        auto& label = historyLabels_[i];
+        
+        if (i == 0) {
+            // Most recent (top of stack) - bright yellow
+            label->setBackgroundColor({255, 255, 0, 255});
+            label->setTextColor({0, 0, 0, 255});
+        } else if (i <= 2) {
+            // Recent entries - light yellow
+            label->setBackgroundColor({255, 255, 150, 255});
+            label->setTextColor({0, 0, 0, 255});
+        } else {
+            // Older entries - light gray
+            label->setBackgroundColor({200, 200, 200, 255});
+            label->setTextColor({0, 0, 0, 255});
+        }
+    }
+}
+
+std::string BingoUI::formatDrawnNumber(int number) {
+    std::string numberText = std::to_string(number);
+    
+    // Add column prefix for clarity
+    if (number >= 1 && number <= 15) numberText = "B-" + numberText;
+    else if (number >= 16 && number <= 30) numberText = "I-" + numberText;
+    else if (number >= 31 && number <= 45) numberText = "N-" + numberText;
+    else if (number >= 46 && number <= 60) numberText = "G-" + numberText;
+    else if (number >= 61 && number <= 75) numberText = "O-" + numberText;
+    
+    return numberText;
 }

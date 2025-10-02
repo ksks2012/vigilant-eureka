@@ -134,24 +134,8 @@ void BingoEventHandler::onBoardCellClick(int row, int col) {
     // Get cell information and update display
     updateCellInfo(row, col);
     
-    // Update only the board display to show selection, without full UI refresh
-    // Full UI updates can interfere with selection state
-    auto gameBoard = game_->getPlayerBoard();
-    for (int r = 0; r < 5; ++r) {
-        for (int c = 0; c < 5; ++c) {
-            const auto& cellRef = gameBoard->getCell(r, c);
-            std::string cellText;
-            
-            if (cellRef.getType() == CellType::FREE) {
-                cellText = "FREE";
-            } else {
-                cellText = std::to_string(cellRef.getNumber());
-            }
-            
-            // This will need to be implemented in BingoUI
-            // ui_->updateSingleCell(r, c, cellText, cellRef.isMatched(), r == row && c == col);
-        }
-    }
+    // Trigger board display update to show the selection highlight
+    ui_->updateBoardDisplay();
     
     // Also print to console for debugging
     auto board = game_->getPlayerBoard();

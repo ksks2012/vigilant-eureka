@@ -7,11 +7,7 @@
 #include "Systems/SDLManager.h"
 #include "UI/BingoUI.h"
 #include "UI/BingoEventHandler.h"
-
-constexpr int WINDOW_WIDTH = 1024;
-constexpr int WINDOW_HEIGHT = 768;
-constexpr int TARGET_FPS = 60;
-constexpr int FRAME_DELAY = 1000 / TARGET_FPS;
+#include "Config/GameConfig.h"
 
 class BingoApplication {
 private:
@@ -34,6 +30,12 @@ public:
     }
     
     bool initialize() {
+        // Load game configuration
+        auto& config = GameConfig::getInstance();
+        if (!config.loadFromFile("config/game_config.json")) {
+            std::cerr << "Warning: Could not load config file, using defaults" << std::endl;
+        }
+        
         // Initialize SDLManager
         sdlManager_ = std::make_unique<SDLManager>();
         if (!sdlManager_->initialize()) {
@@ -74,8 +76,10 @@ public:
             
             // Cap the frame rate
             frameTime_ = SDL_GetTicks() - frameStart_;
-            if (FRAME_DELAY > frameTime_) {
-                SDL_Delay(FRAME_DELAY - frameTime_);
+            auto& config = GameConfig::getInstance();
+            int frameDelay = 1000 / config.getTargetFPS();
+            if (frameDelay > frameTime_) {
+                SDL_Delay(frameDelay - frameTime_);
             }
         }
     }

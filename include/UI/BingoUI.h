@@ -57,7 +57,6 @@ private:
     
     // History tracking for performance optimization
     size_t lastDrawnCount_;
-    static constexpr int MAX_HISTORY_DISPLAY = 10;
     
     // Selection state
     int selectedRow_;

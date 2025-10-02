@@ -12,6 +12,7 @@ pkg_check_modules(SDL2_TTF REQUIRED SDL2_ttf)
 
 # Include directories
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/lib)
 
 # Console version source files
 set(CONSOLE_SOURCES
@@ -24,6 +25,7 @@ set(CONSOLE_SOURCES
     src/Items/ScoreEnhancer.cpp
     src/Items/EnhancerManager.cpp
     src/Items/SimpleEnhancers.cpp
+    src/Config/GameConfig.cpp
 )
 
 # Demo version source files
@@ -37,6 +39,7 @@ set(DEMO_SOURCES
     src/Items/ScoreEnhancer.cpp
     src/Items/EnhancerManager.cpp
     src/Items/SimpleEnhancers.cpp
+    src/Config/GameConfig.cpp
 )
 
 # Create console executable
@@ -69,6 +72,7 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/Items/SimpleEnhancers.cpp
         src/UI/BingoUI.cpp
         src/UI/BingoEventHandler.cpp
+        src/Config/GameConfig.cpp
     )
     
     # Create SDL executable (now using refactored architecture)

@@ -1,17 +1,20 @@
 #include "Items/SimpleEnhancers.h"
 #include "Game/BingoBoard.h"
+#include "Config/GameConfig.h"
 #include <iostream>
 #include <random>
 
 // Gold Coin Implementation
 GoldCoin::GoldCoin()
-    : ScoreEnhancer("Gold Coin", "Matched cell gets +20 points",
+    : ScoreEnhancer("Gold Coin", "Matched cell gets bonus points",
                     EnhancerType::SCORE_BOOST, EnhancerRarity::COMMON, 100) {
 }
 
 int GoldCoin::onCellMatched(int baseScore) {
-    std::cout << "Gold Coin: +" << baseScore + 20 << " points!\n";
-    return baseScore + 20;
+    auto& config = GameConfig::getInstance();
+    int bonus = config.getGoldCoinBonus();
+    std::cout << "Gold Coin: +" << baseScore + bonus << " points!\n";
+    return baseScore + bonus;
 }
 
 std::string GoldCoin::getEffectDescription() const {
@@ -24,12 +27,14 @@ std::shared_ptr<ScoreEnhancer> GoldCoin::clone() const {
 
 // Multiplier Mirror Implementation
 MultiplierMirror::MultiplierMirror()
-    : ScoreEnhancer("Multiplier Mirror", "Current line multiplier +0.5x",
+    : ScoreEnhancer("Multiplier Mirror", "Current line multiplier bonus",
                     EnhancerType::MULTIPLIER, EnhancerRarity::RARE, 200) {
 }
 
 float MultiplierMirror::onLineCompleted(float multiplier) {
-    float newMultiplier = multiplier + 0.5f;
+    auto& config = GameConfig::getInstance();
+    float bonus = config.getMultiplierMirrorBonus();
+    float newMultiplier = multiplier + bonus;
     std::cout << "Multiplier Mirror: x" << multiplier << " -> x" << newMultiplier << "!\n";
     return newMultiplier;
 }
@@ -44,14 +49,15 @@ std::shared_ptr<ScoreEnhancer> MultiplierMirror::clone() const {
 
 // Lucky Star Implementation
 LuckyStar::LuckyStar()
-    : ScoreEnhancer("Lucky Star", "Matched cell gets +10% bonus",
+    : ScoreEnhancer("Lucky Star", "Provides additional score multipliers",
                     EnhancerType::SCORE_BOOST, EnhancerRarity::COMMON, 120) {
 }
 
 int LuckyStar::onCellMatched(int baseScore) {
-    int bonus = static_cast<int>(baseScore * 0.1f);
-    int newScore = baseScore + bonus;
-    std::cout << "Lucky Star: +" << bonus << " bonus points! Total: " << newScore << "\n";
+    auto& config = GameConfig::getInstance();
+    int bonusPoints = config.getLuckyStarBonus();
+    int newScore = baseScore + bonusPoints;
+    std::cout << "Lucky Star: +" << bonusPoints << " bonus points! Total: " << newScore << "\n";
     return newScore;
 }
 

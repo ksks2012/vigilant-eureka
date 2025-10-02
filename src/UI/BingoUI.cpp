@@ -1,9 +1,8 @@
 #include "UI/BingoUI.h"
+#include "Game/BingoGame.h"
 #include "Game/BingoCell.h"
+#include "Config/GameConfig.h"
 #include <iostream>
-
-constexpr int WINDOW_WIDTH = 1024;
-constexpr int WINDOW_HEIGHT = 768;
 
 BingoUI::BingoUI(SDLManager& sdlManager, std::shared_ptr<BingoGame> game)
     : sdlManager_(sdlManager), game_(game), selectedRow_(-1), selectedCol_(-1),
@@ -23,9 +22,11 @@ bool BingoUI::initialize() {
 }
 
 void BingoUI::createUI() {
-    // Create main horizontal layout container (left panel + center panel + right panel)
-    mainContainer_ = std::make_shared<UILayoutContainer>(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, sdlManager_);
-    mainContainer_->setHorizontalLayout();
+    auto& config = GameConfig::getInstance();
+    
+    // Create main container that holds all UI elements
+    mainContainer_ = std::make_shared<UILayoutContainer>(0, 0, config.getWindowWidth(), config.getWindowHeight(), sdlManager_);
+    mainContainer_->setAbsoluteLayout(); // Use absolute positioning for manual control
     
     // Create UI panels
     createLeftPanel();
@@ -51,13 +52,16 @@ void BingoUI::createUI() {
 }
 
 void BingoUI::createLeftPanel() {
+    auto& config = GameConfig::getInstance();
+    
     // Create left panel for controls and info (width: 280px)
-    leftPanel_ = std::make_shared<UILayoutContainer>(0, 0, 280, WINDOW_HEIGHT, sdlManager_);
+    leftPanel_ = std::make_shared<UILayoutContainer>(0, 0, 280, config.getWindowHeight(), sdlManager_);
     leftPanel_->setVerticalLayout();
     
     // Create title label
     titleLabel_ = std::make_shared<UILabel>(0, 0, 270, 40, sdlManager_, "Enhanced Bingo Game");
     titleLabel_->setTextAlignment(UILabel::TextAlignment::CENTER);
+    titleLabel_->setBackgroundColor({50, 50, 150, 255}); // Blue background for visibility
     leftPanel_->addChild(titleLabel_);
     
     // Create score and status labels
@@ -105,8 +109,10 @@ void BingoUI::createLeftPanel() {
 }
 
 void BingoUI::createRightPanel() {
+    auto& config = GameConfig::getInstance();
+    
     // Create center panel for game area (enhancer + board)
-    rightPanel_ = std::make_shared<UILayoutContainer>(280, 0, 420, WINDOW_HEIGHT, sdlManager_);
+    rightPanel_ = std::make_shared<UILayoutContainer>(280, 0, 420, config.getWindowHeight(), sdlManager_);
     rightPanel_->setVerticalLayout();
     
     createEnhancerPanel();
@@ -181,8 +187,10 @@ void BingoUI::createEnhancerPanel() {
 }
 
 void BingoUI::createHistoryPanel() {
+    auto& config = GameConfig::getInstance();
+    
     // Create history panel for drawn numbers (rightmost panel)
-    historyPanel_ = std::make_shared<UILayoutContainer>(700, 0, 324, WINDOW_HEIGHT, sdlManager_);
+    historyPanel_ = std::make_shared<UILayoutContainer>(700, 0, 324, config.getWindowHeight(), sdlManager_);
     historyPanel_->setVerticalLayout();
     
     historyTitleLabel_ = std::make_shared<UILabel>(0, 0, 300, 30, sdlManager_, "Draw History");
@@ -190,7 +198,7 @@ void BingoUI::createHistoryPanel() {
     historyPanel_->addChild(historyTitleLabel_);
     
     // Create container for history numbers (vertical flow for better space usage)
-    historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, WINDOW_HEIGHT - 50, sdlManager_);
+    historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, config.getWindowHeight() - 50, sdlManager_);
     historyContainer_->setVerticalLayout();
     historyPanel_->addChild(historyContainer_);
 }
@@ -322,28 +330,29 @@ void BingoUI::updateBoardDisplay() {
             }
             
             // Change button color based on matched state and selection
+            auto& config = GameConfig::getInstance();
             SDL_Color backgroundColor, textColor, borderColor;
             
             if (cell.isMatched() && row == selectedRow_ && col == selectedCol_) {
-                // Matched AND selected cell - bright purple to show both states
-                backgroundColor = {200, 50, 200, 255}; // Purple background for matched+selected
-                textColor = {255, 255, 255, 255};      // White text
-                borderColor = {255, 215, 0, 255};      // Gold border to indicate matched
+                // Matched AND selected cell
+                backgroundColor = config.getCellMatchedSelectedColor();
+                textColor = config.getTextPrimaryColor();
+                borderColor = config.getBorderMatchedColor();
             } else if (cell.isMatched()) {
-                // Matched cells - bright orange/gold background with white text for high visibility
-                backgroundColor = {255, 165, 0, 255};   // Orange background (more visible than green)
-                textColor = {255, 255, 255, 255};       // White text for high contrast
-                borderColor = {255, 215, 0, 255};       // Gold border for extra visibility
+                // Matched cells
+                backgroundColor = config.getCellMatchedColor();
+                textColor = config.getTextPrimaryColor();
+                borderColor = config.getBorderMatchedColor();
             } else if (row == selectedRow_ && col == selectedCol_) {
-                // Selected cell - blue
-                backgroundColor = {50, 100, 200, 255}; // Blue background
-                textColor = {255, 255, 255, 255};      // White text
-                borderColor = {20, 60, 150, 255};      // Dark blue border
+                // Selected cell
+                backgroundColor = config.getCellSelectedColor();
+                textColor = config.getTextPrimaryColor();
+                borderColor = config.getBorderSelectedColor();
             } else {
-                // Normal cells - gray
-                backgroundColor = {100, 100, 100, 255}; // Gray background
-                textColor = {255, 255, 255, 255};       // White text
-                borderColor = {50, 50, 50, 255};        // Dark border
+                // Normal cells
+                backgroundColor = config.getCellNormalColor();
+                textColor = config.getTextPrimaryColor();
+                borderColor = config.getBorderNormalColor();
             }
             
             // Set text and colors for the button
@@ -381,7 +390,9 @@ void BingoUI::updateDrawHistory() {
     
     // Remove old entries if we exceed the maximum display count
     // Since newest are at the front, remove from the back (oldest)
-    while (historyLabels_.size() > MAX_HISTORY_DISPLAY) {
+    auto& config = GameConfig::getInstance();
+    int maxDisplay = config.getMaxHistoryDisplay();
+    while (historyLabels_.size() > static_cast<size_t>(maxDisplay)) {
         auto oldestLabel = historyLabels_.back();
         historyContainer_->removeChild(oldestLabel);
         historyLabels_.pop_back();
@@ -491,7 +502,8 @@ void BingoUI::renderTooltip() {
     int tooltipHeight = 80;
     
     // Ensure tooltip stays within screen bounds
-    if (tooltipX + tooltipWidth > WINDOW_WIDTH) {
+    auto& config = GameConfig::getInstance();
+    if (tooltipX + tooltipWidth > config.getWindowWidth()) {
         tooltipX = mouseX_ - tooltipWidth - 10;
     }
     if (tooltipY < 0) {
@@ -534,10 +546,12 @@ void BingoUI::rebuildHistoryDisplay(const std::vector<int>& drawnNumbers) {
     historyContainer_->clearChildren();
     historyLabels_.clear();
     
-    // Calculate how many numbers to show (up to MAX_HISTORY_DISPLAY)
+    // Calculate how many numbers to show (up to configured maximum)
+    auto& config = GameConfig::getInstance();
+    int maxDisplay = config.getMaxHistoryDisplay();
     size_t totalNumbers = drawnNumbers.size();
-    size_t startIndex = (totalNumbers > MAX_HISTORY_DISPLAY) ? 
-                       totalNumbers - MAX_HISTORY_DISPLAY : 0;
+    size_t startIndex = (totalNumbers > static_cast<size_t>(maxDisplay)) ? 
+                       totalNumbers - maxDisplay : 0;
     
     // Build labels in reverse order for stack display (newest first in vector)
     for (size_t i = totalNumbers; i > startIndex; --i) {
@@ -578,21 +592,23 @@ void BingoUI::addHistoryEntry(int number, size_t index, size_t totalCount) {
 void BingoUI::updateHistoryColors(size_t totalCount) {
     // Update colors for all history labels based on their position
     // Index 0 = newest (top), higher indices = older (bottom)
+    auto& config = GameConfig::getInstance();
+    
     for (size_t i = 0; i < historyLabels_.size(); ++i) {
         auto& label = historyLabels_[i];
         
         if (i == 0) {
-            // Most recent (top of stack) - bright yellow
-            label->setBackgroundColor({255, 255, 0, 255});
-            label->setTextColor({0, 0, 0, 255});
+            // Most recent (top of stack)
+            label->setBackgroundColor(config.getHistoryNewestColor());
+            label->setTextColor(config.getTextSecondaryColor());
         } else if (i <= 2) {
-            // Recent entries - light yellow
-            label->setBackgroundColor({255, 255, 150, 255});
-            label->setTextColor({0, 0, 0, 255});
+            // Recent entries
+            label->setBackgroundColor(config.getHistoryRecentColor());
+            label->setTextColor(config.getTextSecondaryColor());
         } else {
-            // Older entries - light gray
-            label->setBackgroundColor({200, 200, 200, 255});
-            label->setTextColor({0, 0, 0, 255});
+            // Older entries
+            label->setBackgroundColor(config.getHistoryOldColor());
+            label->setTextColor(config.getTextSecondaryColor());
         }
     }
 }

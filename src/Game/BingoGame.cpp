@@ -1,4 +1,5 @@
 #include "Game/BingoGame.h"
+#include "Config/GameConfig.h"
 #include <iostream>
 #include <algorithm>
 #include <sstream>
@@ -9,19 +10,22 @@ BingoGame::BingoGame()
       enhancerManager_(std::make_unique<EnhancerManager>()),
       gameState_(GameState::MENU),
       currentRoomType_(RoomType::NORMAL_BATTLE),
-      playerHealth_(100),
-      maxPlayerHealth_(100),
       playerShield_(0),
       currentScore_(0),
       highScore_(0),
-      turnsRemaining_(10),
-      maxTurns_(10),
       roomsCleared_(0),
-      currentFloor_(1),
-      maxFloors_(3),
       canRedrawCurrentNumber_(false),
-      redrawCharges_(0),
       luckMultiplier_(1.0f) {
+    
+    // Initialize values from configuration
+    auto& config = GameConfig::getInstance();
+    playerHealth_ = config.getInitialHealth();
+    maxPlayerHealth_ = config.getMaxHealth();
+    turnsRemaining_ = config.getInitialTurns();
+    maxTurns_ = config.getMaxTurns();
+    redrawCharges_ = config.getInitialRedrawCharges();
+    currentFloor_ = 1;
+    maxFloors_ = 3;
 }
 
 void BingoGame::initialize() {

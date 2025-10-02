@@ -1,4 +1,5 @@
 #include "Game/BingoBoard.h"
+#include "Config/GameConfig.h"
 #include <random>
 #include <algorithm>
 #include <iostream>
@@ -6,7 +7,9 @@
 #include <iomanip>
 
 BingoBoard::BingoBoard() 
-    : totalScore_(0), baseScorePerCell_(10) {
+    : totalScore_(0) {
+    auto& config = GameConfig::getInstance();
+    baseScorePerCell_ = config.getBaseScorePerCell();
     generateRandomBoard();
 }
 
@@ -14,18 +17,19 @@ void BingoBoard::generateRandomBoard() {
     std::random_device rd;
     std::mt19937 gen(rd());
     
-    // BINGO columns: B(1-15), I(16-30), N(31-45), G(46-60), O(61-75)
+    auto& config = GameConfig::getInstance();
     std::array<std::vector<int>, 5> columns;
+    char columnNames[5] = {'B', 'I', 'N', 'G', 'O'};
     
-    // Initialize each column with its range
+    // Initialize each column with its configurable range
     for (int col = 0; col < 5; ++col) {
-        int start = col * 15 + 1;
-        int end = (col + 1) * 15;
+        int start = config.getBingoRangeMin(columnNames[col]);
+        int end = config.getBingoRangeMax(columnNames[col]);
         for (int num = start; num <= end; ++num) {
             columns[col].push_back(num);
         }
         
-        // Shuffle and take first 5 numbers
+        // Shuffle and take first BOARD_SIZE numbers
         std::shuffle(columns[col].begin(), columns[col].end(), gen);
         columns[col].resize(BOARD_SIZE);
     }

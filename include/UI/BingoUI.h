@@ -42,6 +42,8 @@ private:
     std::shared_ptr<UIButton> drawButton_;
     std::shared_ptr<UIButton> redrawButton_;
     std::shared_ptr<UIButton> enhancersButton_;
+    std::shared_ptr<UIButton> saveButton_;
+    std::shared_ptr<UIButton> loadButton_;
     std::shared_ptr<UIButton> quitButton_;
     
     // Board cells (5x5 grid) - using buttons for interaction
@@ -72,6 +74,8 @@ public:
     using DrawNumberCallback = std::function<void()>;
     using UseRedrawCallback = std::function<void()>;
     using ViewEnhancersCallback = std::function<void()>;
+    using SaveGameCallback = std::function<void()>;
+    using LoadGameCallback = std::function<void()>;
     using QuitCallback = std::function<void()>;
     using BoardCellCallback = std::function<void(int, int)>;
     using EnhancerClickCallback = std::function<void(int)>;
@@ -111,6 +115,8 @@ public:
     void setDrawNumberCallback(DrawNumberCallback callback);
     void setUseRedrawCallback(UseRedrawCallback callback);
     void setViewEnhancersCallback(ViewEnhancersCallback callback);
+    void setSaveGameCallback(SaveGameCallback callback);
+    void setLoadGameCallback(LoadGameCallback callback);
     void setQuitCallback(QuitCallback callback);
     void setBoardCellCallback(BoardCellCallback callback);
     void setEnhancerClickCallback(EnhancerClickCallback callback);
@@ -124,6 +130,7 @@ public:
     
     // Text updates
     void setCellInfoText(const std::string& text);
+    void setStatusText(const std::string& text);
     void setDrawnNumberText(const std::string& text);
     
 private:
@@ -142,6 +149,8 @@ private:
     DrawNumberCallback onDrawNumber_;
     UseRedrawCallback onUseRedraw_;
     ViewEnhancersCallback onViewEnhancers_;
+    SaveGameCallback onSaveGame_;
+    LoadGameCallback onLoadGame_;
     QuitCallback onQuit_;
     BoardCellCallback onBoardCellClick_;
     EnhancerClickCallback onEnhancerClick_;

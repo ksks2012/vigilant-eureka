@@ -24,6 +24,8 @@ public:
     void onDrawNumber();
     void onUseRedraw();
     void onViewEnhancers();
+    void onSaveGame();
+    void onLoadGame();
     void onQuitGame();
     void onBoardCellClick(int row, int col);
     void onEnhancerClick(int index);

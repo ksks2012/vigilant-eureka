@@ -95,6 +95,19 @@ void BingoUI::createLeftPanel() {
     );
     leftPanel_->addChild(enhancersButton_);
     
+    // Save and Load buttons
+    saveButton_ = std::make_shared<UIButton>(
+        "Save Game", 0, 0, 120, 40, sdlManager_,
+        [this]() { if (onSaveGame_) onSaveGame_(); }
+    );
+    leftPanel_->addChild(saveButton_);
+    
+    loadButton_ = std::make_shared<UIButton>(
+        "Load Game", 0, 0, 120, 40, sdlManager_,
+        [this]() { if (onLoadGame_) onLoadGame_(); }
+    );
+    leftPanel_->addChild(loadButton_);
+    
     // Create cell info display
     cellInfoLabel_ = std::make_shared<UILabel>(0, 0, 270, 120, sdlManager_, "Select a cell to see info");
     cellInfoLabel_->setWordWrap(true);  // Enable multi-line text display
@@ -250,6 +263,14 @@ void BingoUI::setUseRedrawCallback(UseRedrawCallback callback) {
 
 void BingoUI::setViewEnhancersCallback(ViewEnhancersCallback callback) {
     onViewEnhancers_ = callback;
+}
+
+void BingoUI::setSaveGameCallback(SaveGameCallback callback) {
+    onSaveGame_ = callback;
+}
+
+void BingoUI::setLoadGameCallback(LoadGameCallback callback) {
+    onLoadGame_ = callback;
 }
 
 void BingoUI::setQuitCallback(QuitCallback callback) {
@@ -530,6 +551,12 @@ void BingoUI::renderTooltip() {
 void BingoUI::setCellInfoText(const std::string& text) {
     if (cellInfoLabel_) {
         cellInfoLabel_->setText(text);
+    }
+}
+
+void BingoUI::setStatusText(const std::string& text) {
+    if (statusLabel_) {
+        statusLabel_->setText(text);
     }
 }
 

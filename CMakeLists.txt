@@ -26,6 +26,7 @@ set(CONSOLE_SOURCES
     src/Items/EnhancerManager.cpp
     src/Items/SimpleEnhancers.cpp
     src/Config/GameConfig.cpp
+    src/Config/GameSaveManager.cpp
 )
 
 # Demo version source files
@@ -40,6 +41,7 @@ set(DEMO_SOURCES
     src/Items/EnhancerManager.cpp
     src/Items/SimpleEnhancers.cpp
     src/Config/GameConfig.cpp
+    src/Config/GameSaveManager.cpp
 )
 
 # Create console executable
@@ -73,6 +75,7 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/UI/BingoUI.cpp
         src/UI/BingoEventHandler.cpp
         src/Config/GameConfig.cpp
+        src/Config/GameSaveManager.cpp
     )
     
     # Create SDL executable (now using refactored architecture)

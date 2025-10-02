@@ -1,5 +1,6 @@
 #include "Game/BingoGame.h"
 #include "Config/GameConfig.h"
+#include "Config/GameSaveManager.h"
 #include <iostream>
 #include <algorithm>
 #include <sstream>
@@ -431,4 +432,75 @@ std::string BingoGame::getGameStateStringInternal() const {
     oss << "\n" << playerBoard_->getBoardString();
     
     return oss.str();
+}
+
+// State setters for save/load system
+void BingoGame::setPlayerHealth(int health) {
+    playerHealth_ = std::max(0, health);
+}
+
+void BingoGame::setMaxPlayerHealth(int maxHealth) {
+    maxPlayerHealth_ = std::max(1, maxHealth);
+}
+
+void BingoGame::setPlayerShield(int shield) {
+    playerShield_ = std::max(0, shield);
+}
+
+void BingoGame::setCurrentScore(int score) {
+    currentScore_ = std::max(0, score);
+}
+
+void BingoGame::setHighScore(int highScore) {
+    highScore_ = std::max(0, highScore);
+}
+
+void BingoGame::setTurnsRemaining(int turns) {
+    turnsRemaining_ = std::max(0, turns);
+}
+
+void BingoGame::setMaxTurns(int maxTurns) {
+    maxTurns_ = std::max(1, maxTurns);
+}
+
+void BingoGame::setRedrawCharges(int charges) {
+    redrawCharges_ = std::max(0, charges);
+}
+
+void BingoGame::setRoomsCleared(int rooms) {
+    roomsCleared_ = std::max(0, rooms);
+}
+
+void BingoGame::setCurrentFloor(int floor) {
+    currentFloor_ = std::max(1, floor);
+}
+
+void BingoGame::setCurrentRoomType(RoomType roomType) {
+    currentRoomType_ = roomType;
+}
+
+// Save/Load system implementation
+bool BingoGame::saveGame(const std::string& filename) {
+    GameSaveManager saveManager;
+    return saveManager.saveGame(this, filename);
+}
+
+bool BingoGame::loadGame(const std::string& filename) {
+    GameSaveManager saveManager;
+    return saveManager.loadGame(this, filename);
+}
+
+bool BingoGame::quickSave() {
+    GameSaveManager saveManager;
+    return saveManager.quickSave(this);
+}
+
+bool BingoGame::quickLoad() {
+    GameSaveManager saveManager;
+    return saveManager.quickLoad(this);
+}
+
+bool BingoGame::hasSaveFile(const std::string& filename) const {
+    GameSaveManager saveManager;
+    return saveManager.saveExists(filename);
 }

@@ -66,6 +66,13 @@ public:
     void reset();
     void update(float deltaTime);
     
+    // Save/Load system
+    bool saveGame(const std::string& filename = "save_game.json");
+    bool loadGame(const std::string& filename = "save_game.json");
+    bool quickSave();
+    bool quickLoad();
+    bool hasSaveFile(const std::string& filename = "save_game.json") const;
+    
     // Game actions
     bool drawNumber();
     bool processNumberMatch(int number);
@@ -117,6 +124,19 @@ public:
     void heal(int amount);
     void addShield(int amount);
     void addRedrawCharge();
+    
+    // State setters (for save/load system)
+    void setPlayerHealth(int health);
+    void setMaxPlayerHealth(int maxHealth);
+    void setPlayerShield(int shield);
+    void setCurrentScore(int score);
+    void setHighScore(int highScore);
+    void setTurnsRemaining(int turns);
+    void setMaxTurns(int maxTurns);
+    void setRedrawCharges(int charges);
+    void setRoomsCleared(int rooms);
+    void setCurrentFloor(int floor);
+    void setCurrentRoomType(RoomType roomType);
     
 private:
     void processLineCompletions();

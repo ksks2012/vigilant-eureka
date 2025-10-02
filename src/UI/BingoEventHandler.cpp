@@ -13,6 +13,8 @@ void BingoEventHandler::setupUICallbacks() {
     ui_->setDrawNumberCallback([this]() { onDrawNumber(); });
     ui_->setUseRedrawCallback([this]() { onUseRedraw(); });
     ui_->setViewEnhancersCallback([this]() { onViewEnhancers(); });
+    ui_->setSaveGameCallback([this]() { onSaveGame(); });
+    ui_->setLoadGameCallback([this]() { onLoadGame(); });
     ui_->setQuitCallback([this]() { onQuitGame(); });
     ui_->setBoardCellCallback([this](int row, int col) { onBoardCellClick(row, col); });
     ui_->setEnhancerClickCallback([this](int index) { onEnhancerClick(index); });
@@ -58,6 +60,14 @@ void BingoEventHandler::handleKeyboard(const SDL_KeyboardEvent& key) {
             if (game_) {
                 game_->printStats();
             }
+            break;
+            
+        case SDLK_F5:
+            onSaveGame(); // Quick save
+            break;
+            
+        case SDLK_F9:
+            onLoadGame(); // Quick load
             break;
     }
 }
@@ -119,6 +129,48 @@ void BingoEventHandler::onViewEnhancers() {
     // Only show enhancers, don't add new ones automatically
     // The user can use the enhancer shop through other game mechanics
     std::cout << "View enhancers complete. Use game mechanics to purchase enhancers.\n";
+}
+
+void BingoEventHandler::onSaveGame() {
+    if (!game_) return;
+    
+    std::cout << "\n=== SAVING GAME ===\n";
+    if (game_->quickSave()) {
+        std::cout << "Game saved successfully!\n";
+        if (ui_) {
+            ui_->setStatusText("Game saved successfully!");
+        }
+    } else {
+        std::cout << "Failed to save game!\n";
+        if (ui_) {
+            ui_->setStatusText("Failed to save game!");
+        }
+    }
+}
+
+void BingoEventHandler::onLoadGame() {
+    if (!game_) return;
+    
+    std::cout << "\n=== LOADING GAME ===\n";
+    if (game_->hasSaveFile("quicksave.json")) {
+        if (game_->quickLoad()) {
+            std::cout << "Game loaded successfully!\n";
+            if (ui_) {
+                ui_->setStatusText("Game loaded successfully!");
+                ui_->updateUI(); // Refresh entire UI after loading
+            }
+        } else {
+            std::cout << "Failed to load game!\n";
+            if (ui_) {
+                ui_->setStatusText("Failed to load game!");
+            }
+        }
+    } else {
+        std::cout << "No save file found!\n";
+        if (ui_) {
+            ui_->setStatusText("No save file found!");
+        }
+    }
 }
 
 void BingoEventHandler::onQuitGame() {

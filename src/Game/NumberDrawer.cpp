@@ -92,3 +92,29 @@ void NumberDrawer::addNumber(int number) {
         }
     }
 }
+
+// Save/Load system support methods
+void NumberDrawer::setDrawnNumbers(const std::vector<int>& drawnNumbers) {
+    drawnNumbers_ = drawnNumbers;
+}
+
+void NumberDrawer::setCurrentNumber(int number, bool hasDrawn) {
+    currentNumber_ = number;
+    hasDrawn_ = hasDrawn;
+}
+
+void NumberDrawer::rebuildAvailableNumbers() {
+    // Start with all numbers 1-75
+    availableNumbers_.clear();
+    for (int i = 1; i <= 75; ++i) {
+        availableNumbers_.push_back(i);
+    }
+    
+    // Remove all drawn numbers from available list
+    for (int drawnNumber : drawnNumbers_) {
+        auto it = std::find(availableNumbers_.begin(), availableNumbers_.end(), drawnNumber);
+        if (it != availableNumbers_.end()) {
+            availableNumbers_.erase(it);
+        }
+    }
+}

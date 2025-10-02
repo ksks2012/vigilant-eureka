@@ -7,6 +7,7 @@
 class BingoGame;
 class BingoBoard;
 class EnhancerManager;
+class NumberDrawer;
 
 /**
  * GameSaveManager handles saving and loading game state to/from JSON files
@@ -35,11 +36,13 @@ private:
     nlohmann::json serializeGameState(const BingoGame* game) const;
     nlohmann::json serializeBoardState(const BingoBoard* board) const;
     nlohmann::json serializeEnhancers(const EnhancerManager* enhancerManager) const;
+    nlohmann::json serializeNumberDrawer(const NumberDrawer* numberDrawer) const;
     
     // JSON deserialization helpers
     bool deserializeGameState(BingoGame* game, const nlohmann::json& json) const;
     bool deserializeBoardState(BingoBoard* board, const nlohmann::json& json) const;
     bool deserializeEnhancers(EnhancerManager* enhancerManager, const nlohmann::json& json) const;
+    bool deserializeNumberDrawer(NumberDrawer* numberDrawer, const nlohmann::json& json) const;
     
     // Validation helpers
     bool validateSaveData(const nlohmann::json& json) const;

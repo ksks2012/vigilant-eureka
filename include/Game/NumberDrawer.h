@@ -38,4 +38,9 @@ public:
     // Special mechanics (for future use)
     void removeNumber(int number); // Remove specific number from available
     void addNumber(int number);    // Add number back to available (for power-ups)
+    
+    // Save/Load system support
+    void setDrawnNumbers(const std::vector<int>& drawnNumbers);
+    void setCurrentNumber(int number, bool hasDrawn);
+    void rebuildAvailableNumbers(); // Rebuild available numbers based on drawn history
 };

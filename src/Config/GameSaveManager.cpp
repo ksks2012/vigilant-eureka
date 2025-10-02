@@ -2,6 +2,7 @@
 #include "Game/BingoGame.h"
 #include "Game/BingoBoard.h"
 #include "Game/BingoCell.h"
+#include "Game/NumberDrawer.h"
 #include "Items/EnhancerManager.h"
 #include "Items/SimpleEnhancers.h"
 #include <fstream>
@@ -169,6 +170,9 @@ json GameSaveManager::serializeGameState(const BingoGame* game) const {
     // Enhancers
     gameJson["enhancers"] = serializeEnhancers(game->getEnhancerManager());
     
+    // Number drawing history
+    gameJson["number_drawer"] = serializeNumberDrawer(game->getNumberDrawer());
+    
     return gameJson;
 }
 
@@ -223,6 +227,25 @@ json GameSaveManager::serializeEnhancers(const EnhancerManager* enhancerManager)
     }
     
     return enhancersJson;
+}
+
+json GameSaveManager::serializeNumberDrawer(const NumberDrawer* numberDrawer) const {
+    json drawerJson;
+    
+    if (!numberDrawer) {
+        return drawerJson;
+    }
+    
+    // Save drawing history
+    drawerJson["drawn_numbers"] = numberDrawer->getDrawnNumbers();
+    
+    // Save current state
+    drawerJson["current_number"] = numberDrawer->getCurrentNumber();
+    drawerJson["has_current_number"] = numberDrawer->hasCurrentNumber();
+    drawerJson["remaining_count"] = numberDrawer->getRemainingCount();
+    drawerJson["drawn_count"] = numberDrawer->getDrawnCount();
+    
+    return drawerJson;
 }
 
 bool GameSaveManager::deserializeGameState(BingoGame* game, const json& gameJson) const {
@@ -291,6 +314,13 @@ bool GameSaveManager::deserializeGameState(BingoGame* game, const json& gameJson
         // Restore enhancers
         if (gameJson.contains("enhancers")) {
             if (!deserializeEnhancers(game->getEnhancerManager(), gameJson["enhancers"])) {
+                return false;
+            }
+        }
+        
+        // Restore number drawer history
+        if (gameJson.contains("number_drawer")) {
+            if (!deserializeNumberDrawer(game->getNumberDrawer(), gameJson["number_drawer"])) {
                 return false;
             }
         }
@@ -385,6 +415,40 @@ bool GameSaveManager::validateSaveData(const json& saveData) const {
     }
     
     return true;
+}
+
+bool GameSaveManager::deserializeNumberDrawer(NumberDrawer* numberDrawer, const json& drawerJson) const {
+    try {
+        if (!numberDrawer) {
+            return false;
+        }
+        
+        // Restore drawing history
+        if (drawerJson.contains("drawn_numbers")) {
+            const auto& drawnNumbers = drawerJson["drawn_numbers"];
+            std::vector<int> numbers;
+            for (const auto& num : drawnNumbers) {
+                numbers.push_back(num);
+            }
+            numberDrawer->setDrawnNumbers(numbers);
+        }
+        
+        // Restore current state
+        if (drawerJson.contains("current_number") && drawerJson.contains("has_current_number")) {
+            int currentNumber = drawerJson["current_number"];
+            bool hasCurrentNumber = drawerJson["has_current_number"];
+            numberDrawer->setCurrentNumber(currentNumber, hasCurrentNumber);
+        }
+        
+        // Rebuild available numbers based on drawn history
+        numberDrawer->rebuildAvailableNumbers();
+        
+        return true;
+        
+    } catch (const std::exception& e) {
+        std::cerr << "Error deserializing number drawer: " << e.what() << std::endl;
+        return false;
+    }
 }
 
 std::string GameSaveManager::getCurrentTimestamp() const {

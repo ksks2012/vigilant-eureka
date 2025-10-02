@@ -52,6 +52,21 @@ private:
     // Selected cell tracking
     int selectedRow_;
     int selectedCol_;
+    
+    // Draw history display
+    std::shared_ptr<UILayoutContainer> historyPanel_;
+    std::shared_ptr<UILayoutContainer> historyContainer_;
+    std::shared_ptr<UILabel> historyTitleLabel_;
+    std::vector<std::shared_ptr<UILabel>> historyLabels_;
+    
+    // Enhancer display
+    std::shared_ptr<UILayoutContainer> enhancerContainer_;
+    std::vector<std::shared_ptr<UIButton>> enhancerButtons_;
+    
+    // Mouse tracking for tooltips
+    int mouseX_, mouseY_;
+    bool showingTooltip_;
+    std::string tooltipText_;
 
 public:
     BingoApplication() 
@@ -113,6 +128,10 @@ private:
                 running_ = false;
             } else if (event.type == SDL_KEYDOWN) {
                 handleKeyboard(event.key);
+            } else if (event.type == SDL_MOUSEMOTION) {
+                mouseX_ = event.motion.x;
+                mouseY_ = event.motion.y;
+                updateTooltip();
             }
             
             // Pass events to UI Manager
@@ -171,6 +190,11 @@ private:
             uiManager_->renderAll();
         }
         
+        // Render tooltip if showing
+        if (showingTooltip_ && !tooltipText_.empty()) {
+            renderTooltip();
+        }
+        
         // Present to screen
         SDL_RenderPresent(sdlManager_->getRenderer());
     }
@@ -203,6 +227,9 @@ private:
     void createUI() {
         selectedRow_ = -1;
         selectedCol_ = -1;
+        mouseX_ = 0;
+        mouseY_ = 0;
+        showingTooltip_ = false;
         
         // Create main horizontal layout container (left panel + right panel)
         mainContainer_ = std::make_shared<UILayoutContainer>(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, *sdlManager_);
@@ -311,13 +338,36 @@ private:
             }
         }
         
+        // Create enhancer panel above the bingo board
+        enhancerPanel_ = std::make_shared<UILayoutContainer>(0, 0, 420, 100, *sdlManager_);
+        enhancerPanel_->setVerticalLayout();
+        
+        auto enhancerTitle = std::make_shared<UILabel>(0, 0, 400, 25, *sdlManager_, "Active Enhancers");
+        enhancerTitle->setTextAlignment(UILabel::TextAlignment::CENTER);
+        enhancerPanel_->addChild(enhancerTitle);
+        
+        // Create container for enhancer blocks (horizontal flow)
+        enhancerContainer_ = std::make_shared<UILayoutContainer>(0, 0, 400, 70, *sdlManager_);
+        enhancerContainer_->setHorizontalLayout();
+        enhancerPanel_->addChild(enhancerContainer_);
+        
+        rightPanel_->addChild(enhancerPanel_);
         rightPanel_->addChild(boardPanel_);
         
-        // Create enhancer panel (reserved space)
-        enhancerPanel_ = std::make_shared<UILayoutContainer>(0, 420, WINDOW_WIDTH - 280, WINDOW_HEIGHT - 420, *sdlManager_);
-        auto enhancerPlaceholder = std::make_shared<UILabel>(0, 0, 400, 100, *sdlManager_, "Enhancers will be displayed here");
-        enhancerPanel_->addChild(enhancerPlaceholder);
-        rightPanel_->addChild(enhancerPanel_);
+        // Create history panel for drawn numbers (right side)
+        historyPanel_ = std::make_shared<UILayoutContainer>(420, 0, 320, 520, *sdlManager_);
+        historyPanel_->setVerticalLayout();
+        
+        historyTitleLabel_ = std::make_shared<UILabel>(0, 0, 300, 30, *sdlManager_, "Draw History");
+        historyTitleLabel_->setTextAlignment(UILabel::TextAlignment::CENTER);
+        historyPanel_->addChild(historyTitleLabel_);
+        
+        // Create container for history numbers (vertical flow for better space usage)
+        historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, 480, *sdlManager_);
+        historyContainer_->setVerticalLayout();
+        historyPanel_->addChild(historyContainer_);
+        
+        rightPanel_->addChild(historyPanel_);
         
         // Add left and right panels to main container
         mainContainer_->addChild(leftPanel_);
@@ -370,10 +420,13 @@ private:
                 SDL_Color backgroundColor, textColor, borderColor;
                 
                 if (cell.isMatched()) {
-                    // Matched cells - green
-                    backgroundColor = {0, 150, 0, 255};    // Green background
-                    textColor = {255, 255, 255, 255};      // White text
-                    borderColor = {0, 100, 0, 255};        // Dark green border
+                    // Matched cells - very bright green with gold border and enhanced text
+                    backgroundColor = {50, 255, 50, 255};   // Very bright green background
+                    textColor = {0, 0, 0, 255};             // Black text for better contrast
+                    borderColor = {255, 215, 0, 255};       // Gold border for extra visibility
+                    
+                    // Add visual indicator to the text
+                    cellText = "★ " + cellText + " ★";
                 } else if (row == selectedRow_ && col == selectedCol_) {
                     // Selected cell - blue
                     backgroundColor = {50, 100, 200, 255}; // Blue background
@@ -394,6 +447,12 @@ private:
         drawButton_->setEnabled(game_->getTurnsRemaining() > 0 && 
                                game_->getGameState() == GameState::PLAYING);
         redrawButton_->setEnabled(game_->getRedrawCharges() > 0);
+        
+        // Update draw history
+        updateDrawHistory();
+        
+        // Update enhancer display
+        updateEnhancerDisplay();
     }
     
     // Event handlers
@@ -484,6 +543,189 @@ private:
         std::cout << "==================\n";
     }
     
+    void updateDrawHistory() {
+        if (!game_ || !historyContainer_) return;
+        
+        auto numberDrawer = game_->getNumberDrawer();
+        if (!numberDrawer) return;
+        
+        const auto& drawnNumbers = numberDrawer->getDrawnNumbers();
+        
+        // Clear existing history labels from container and vector
+        historyContainer_->clearChildren();
+        historyLabels_.clear();
+        
+        // Get the last 10 drawn numbers
+        int startIndex = std::max(0, static_cast<int>(drawnNumbers.size()) - 10);
+        
+        for (int i = startIndex; i < static_cast<int>(drawnNumbers.size()); ++i) {
+            int number = drawnNumbers[i];
+            std::string numberText = std::to_string(number);
+            
+            // Add column prefix for clarity
+            if (number >= 1 && number <= 15) numberText = "B-" + numberText;
+            else if (number >= 16 && number <= 30) numberText = "I-" + numberText;
+            else if (number >= 31 && number <= 45) numberText = "N-" + numberText;
+            else if (number >= 46 && number <= 60) numberText = "G-" + numberText;
+            else if (number >= 61 && number <= 75) numberText = "O-" + numberText;
+            
+            auto historyLabel = std::make_shared<UILabel>(0, 0, 280, 25, *sdlManager_, numberText);
+            historyLabel->setTextAlignment(UILabel::TextAlignment::CENTER);
+            
+            // Color code based on recency (newer = brighter)
+            if (i == static_cast<int>(drawnNumbers.size()) - 1) {
+                // Most recent - bright yellow
+                historyLabel->setBackgroundColor({255, 255, 0, 255});
+                historyLabel->setTextColor({0, 0, 0, 255});
+            } else if (i >= static_cast<int>(drawnNumbers.size()) - 3) {
+                // Recent - light yellow
+                historyLabel->setBackgroundColor({255, 255, 150, 255});
+                historyLabel->setTextColor({0, 0, 0, 255});
+            } else {
+                // Older - light gray
+                historyLabel->setBackgroundColor({200, 200, 200, 255});
+                historyLabel->setTextColor({0, 0, 0, 255});
+            }
+            
+            // Add to container and track in vector
+            historyContainer_->addChild(historyLabel);
+            historyLabels_.push_back(historyLabel);
+        }
+        
+        // Trigger layout update
+        if (historyContainer_) {
+            historyContainer_->layout();
+        }
+    }
+    
+    void updateEnhancerDisplay() {
+        if (!game_ || !enhancerContainer_) return;
+        
+        auto enhancerManager = game_->getEnhancerManager();
+        if (!enhancerManager) return;
+        
+        // Clear existing enhancer buttons from container and vector
+        enhancerContainer_->clearChildren();
+        enhancerButtons_.clear();
+        
+        // Get active enhancers
+        const auto& enhancers = enhancerManager->getEnhancers();
+        
+        for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
+            const auto& enhancer = enhancers[i];
+            
+            // Create smaller enhancer buttons to fit above bingo board
+            auto enhancerButton = std::make_shared<UIButton>(
+                enhancer->getName().substr(0, 3), // Show first 3 characters for better fit
+                0, 0, 70, 60, *sdlManager_, // Smaller size: 70x60 instead of 80x80
+                [this, i]() { onEnhancerClick(i); }
+            );
+            
+            // Enhanced color coding based on enhancer type
+            SDL_Color bgColor = {100, 100, 200, 255}; // Default blue
+            SDL_Color textColor = {255, 255, 255, 255}; // White text
+            
+            if (enhancer->getName().find("Gold") != std::string::npos) {
+                bgColor = {255, 215, 0, 255}; // Gold
+                textColor = {0, 0, 0, 255};   // Black text for gold background
+            } else if (enhancer->getName().find("Lucky") != std::string::npos) {
+                bgColor = {50, 255, 50, 255}; // Bright green
+                textColor = {0, 0, 0, 255};   // Black text for green background
+            } else if (enhancer->getName().find("Score") != std::string::npos) {
+                bgColor = {255, 100, 100, 255}; // Red
+            } else if (enhancer->getName().find("Multiplier") != std::string::npos) {
+                bgColor = {200, 100, 255, 255}; // Purple
+            }
+            
+            enhancerButton->setColors(bgColor, textColor, {50, 50, 50, 255});
+            
+            // Add to container and track in vector
+            enhancerContainer_->addChild(enhancerButton);
+            enhancerButtons_.push_back(enhancerButton);
+        }
+        
+        // Trigger layout update
+        if (enhancerContainer_) {
+            enhancerContainer_->layout();
+        }
+    }
+    
+    void updateTooltip() {
+        showingTooltip_ = false;
+        tooltipText_ = "";
+        
+        // Only show tooltip in enhancer area (above bingo board)
+        // Enhancer panel is at position (280, 0) with size (420, 100)
+        if (mouseX_ >= 280 && mouseX_ <= 700 && mouseY_ >= 25 && mouseY_ <= 100) {
+            if (game_ && game_->getEnhancerManager()) {
+                const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
+                
+                // Calculate which enhancer button the mouse is over
+                int enhancerStartX = 290; // Approximate start position
+                int enhancerWidth = 80;   // Each enhancer block width
+                int enhancerSpacing = 5;  // Spacing between blocks
+                
+                for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
+                    int blockX = enhancerStartX + i * (enhancerWidth + enhancerSpacing);
+                    int blockY = 50; // Approximate Y position of enhancer blocks
+                    
+                    if (mouseX_ >= blockX && mouseX_ <= blockX + enhancerWidth &&
+                        mouseY_ >= blockY && mouseY_ <= blockY + 70) {
+                        showingTooltip_ = true;
+                        tooltipText_ = enhancers[i]->getName() + "\n" + enhancers[i]->getDescription();
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    
+    void onEnhancerClick(int index) {
+        if (!game_ || !game_->getEnhancerManager()) return;
+        
+        const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
+        if (index >= 0 && index < static_cast<int>(enhancers.size())) {
+            std::cout << "\n=== ENHANCER INFO ===\n";
+            std::cout << "Name: " << enhancers[index]->getName() << "\n";
+            std::cout << "Description: " << enhancers[index]->getDescription() << "\n";
+            std::cout << "===================\n";
+        }
+    }
+    
+    void renderTooltip() {
+        if (tooltipText_.empty() || !showingTooltip_) return;
+        
+        // Create a temporary tooltip label for text rendering
+        int tooltipX = mouseX_ + 10;
+        int tooltipY = mouseY_ - 80;
+        int tooltipWidth = 250;
+        int tooltipHeight = 80;
+        
+        // Ensure tooltip stays within screen bounds
+        if (tooltipX + tooltipWidth > WINDOW_WIDTH) {
+            tooltipX = mouseX_ - tooltipWidth - 10;
+        }
+        if (tooltipY < 0) {
+            tooltipY = mouseY_ + 10;
+        }
+        
+        // Create a temporary UILabel for tooltip text rendering
+        auto tooltipLabel = std::make_shared<UILabel>(
+            tooltipX, tooltipY, tooltipWidth, tooltipHeight, 
+            *sdlManager_, tooltipText_
+        );
+        
+        // Style the tooltip
+        tooltipLabel->setBackgroundColor({255, 255, 200, 240}); // Light yellow with transparency
+        tooltipLabel->setTextColor({0, 0, 0, 255}); // Black text
+        tooltipLabel->setWordWrap(true);
+        tooltipLabel->setTextAlignment(UILabel::TextAlignment::LEFT);
+        
+        // Render the tooltip
+        tooltipLabel->layout();
+        tooltipLabel->render();
+    }
+    
     void cleanup() {
         // Clean up UI components
         mainContainer_.reset();
@@ -515,6 +757,14 @@ private:
         for (auto& header : rowHeaders_) {
             header.reset();
         }
+        
+        // Clean up history and enhancer components
+        historyPanel_.reset();
+        historyContainer_.reset();
+        historyTitleLabel_.reset();
+        historyLabels_.clear();
+        enhancerContainer_.reset();
+        enhancerButtons_.clear();
         
         // Clean up managers
         uiManager_.reset();

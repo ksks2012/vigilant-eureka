@@ -47,6 +47,7 @@ private:
     // Validation helpers
     bool validateSaveData(const nlohmann::json& json) const;
     std::string getCurrentTimestamp() const;
+    std::string mapNameToFactoryType(const std::string& displayName) const;
     
     // Default save paths
     std::string getDefaultSavePath() const { return "saves/"; }

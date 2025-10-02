@@ -8,6 +8,7 @@
 #include <fstream>
 #include <filesystem>
 #include <ctime>
+#include <unordered_map>
 #include <iomanip>
 #include <sstream>
 #include <iostream>
@@ -216,10 +217,13 @@ json GameSaveManager::serializeEnhancers(const EnhancerManager* enhancerManager)
     const auto& enhancers = enhancerManager->getEnhancers();
     for (const auto& enhancer : enhancers) {
         if (enhancer) {
+            // Map display name to factory type
+            std::string factoryType = mapNameToFactoryType(enhancer->getName());
+            
             json enhancerJson = {
                 {"name", enhancer->getName()},
                 {"description", enhancer->getDescription()},
-                {"type", enhancer->getName()}, // Use name as type for recreation
+                {"type", factoryType}, // Use factory type for recreation
                 {"cost", enhancer->getCost()}
             };
             enhancersJson.push_back(enhancerJson);
@@ -458,4 +462,28 @@ std::string GameSaveManager::getCurrentTimestamp() const {
     std::stringstream ss;
     ss << std::put_time(tm, "%Y-%m-%d %H:%M:%S");
     return ss.str();
+}
+
+std::string GameSaveManager::mapNameToFactoryType(const std::string& displayName) const {
+    // Map display names to factory type names
+    static const std::unordered_map<std::string, std::string> nameMap = {
+        {"Gold Coin", "GoldCoin"},
+        {"Lucky Star", "LuckyStar"},
+        {"Multiplier Mirror", "MultiplierMirror"},
+        {"Line Gem", "LineGem"},
+        {"Score Bomb", "ScoreBomb"},
+        {"Wild Card", "WildCard"},
+        {"Double Cell", "DoubleCell"},
+        {"Line Accelerator", "LineAccelerator"},
+        {"Stabilizer", "Stabilizer"},
+        {"Full Board Core", "FullBoardCore"}
+    };
+    
+    auto it = nameMap.find(displayName);
+    if (it != nameMap.end()) {
+        return it->second;
+    }
+    
+    // If not found, return the original name (fallback)
+    return displayName;
 }

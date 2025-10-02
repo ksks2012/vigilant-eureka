@@ -174,8 +174,8 @@ private:
         
         if (game_) {
             game_->update(deltaTime);
-            // Update UI if game state changed
-            updateUI();
+            // Only update UI when needed, not every frame for better performance
+            // UI updates are triggered by specific actions like drawing numbers
         }
     }
     
@@ -231,7 +231,7 @@ private:
         mouseY_ = 0;
         showingTooltip_ = false;
         
-        // Create main horizontal layout container (left panel + right panel)
+        // Create main horizontal layout container (left panel + center panel + right panel)
         mainContainer_ = std::make_shared<UILayoutContainer>(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, *sdlManager_);
         mainContainer_->setHorizontalLayout();
         
@@ -287,8 +287,8 @@ private:
         );
         leftPanel_->addChild(quitButton_);
         
-        // Create right panel for game area
-        rightPanel_ = std::make_shared<UILayoutContainer>(280, 0, WINDOW_WIDTH - 280, WINDOW_HEIGHT, *sdlManager_);
+        // Create center panel for game area (enhancer + board)
+        rightPanel_ = std::make_shared<UILayoutContainer>(280, 0, 420, WINDOW_HEIGHT, *sdlManager_);
         rightPanel_->setVerticalLayout();
         
         // Create board panel (compact size)
@@ -354,8 +354,8 @@ private:
         rightPanel_->addChild(enhancerPanel_);
         rightPanel_->addChild(boardPanel_);
         
-        // Create history panel for drawn numbers (right side)
-        historyPanel_ = std::make_shared<UILayoutContainer>(420, 0, 320, 520, *sdlManager_);
+        // Create history panel for drawn numbers (rightmost panel)
+        historyPanel_ = std::make_shared<UILayoutContainer>(700, 0, 324, WINDOW_HEIGHT, *sdlManager_);
         historyPanel_->setVerticalLayout();
         
         historyTitleLabel_ = std::make_shared<UILabel>(0, 0, 300, 30, *sdlManager_, "Draw History");
@@ -363,15 +363,14 @@ private:
         historyPanel_->addChild(historyTitleLabel_);
         
         // Create container for history numbers (vertical flow for better space usage)
-        historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, 480, *sdlManager_);
+        historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, WINDOW_HEIGHT - 50, *sdlManager_);
         historyContainer_->setVerticalLayout();
         historyPanel_->addChild(historyContainer_);
         
-        rightPanel_->addChild(historyPanel_);
-        
-        // Add left and right panels to main container
+        // Add all three panels to main container
         mainContainer_->addChild(leftPanel_);
         mainContainer_->addChild(rightPanel_);
+        mainContainer_->addChild(historyPanel_);
         
         // Apply layout to organize components properly
         mainContainer_->layout();
@@ -414,19 +413,19 @@ private:
                     cellText = std::to_string(cell.getNumber());
                 }
                 
-                boardButtons_[row][col]->setText(cellText);
-                
                 // Change button color based on matched state and selection
                 SDL_Color backgroundColor, textColor, borderColor;
                 
-                if (cell.isMatched()) {
-                    // Matched cells - very bright green with gold border and enhanced text
-                    backgroundColor = {50, 255, 50, 255};   // Very bright green background
-                    textColor = {0, 0, 0, 255};             // Black text for better contrast
+                if (cell.isMatched() && row == selectedRow_ && col == selectedCol_) {
+                    // Matched AND selected cell - bright purple to show both states
+                    backgroundColor = {200, 50, 200, 255}; // Purple background for matched+selected
+                    textColor = {255, 255, 255, 255};      // White text
+                    borderColor = {255, 215, 0, 255};      // Gold border to indicate matched
+                } else if (cell.isMatched()) {
+                    // Matched cells - bright orange/gold background with white text for high visibility
+                    backgroundColor = {255, 165, 0, 255};   // Orange background (more visible than green)
+                    textColor = {255, 255, 255, 255};       // White text for high contrast
                     borderColor = {255, 215, 0, 255};       // Gold border for extra visibility
-                    
-                    // Add visual indicator to the text
-                    cellText = "★ " + cellText + " ★";
                 } else if (row == selectedRow_ && col == selectedCol_) {
                     // Selected cell - blue
                     backgroundColor = {50, 100, 200, 255}; // Blue background
@@ -439,6 +438,8 @@ private:
                     borderColor = {50, 50, 50, 255};        // Dark border
                 }
                 
+                // Set text and colors for the button
+                boardButtons_[row][col]->setText(cellText);
                 boardButtons_[row][col]->setColors(backgroundColor, textColor, borderColor);
             }
         }
@@ -453,6 +454,20 @@ private:
         
         // Update enhancer display
         updateEnhancerDisplay();
+        
+        // Force layout refresh after all UI updates
+        if (boardPanel_) {
+            boardPanel_->layout();
+        }
+        if (leftPanel_) {
+            leftPanel_->layout();
+        }
+        if (rightPanel_) {
+            rightPanel_->layout();
+        }
+        if (historyPanel_) {
+            historyPanel_->layout();
+        }
     }
     
     // Event handlers
@@ -460,18 +475,58 @@ private:
         int drawnNumber = -1;
         
         // Capture the drawn number before calling drawNumber
-        // We'll need to modify the game to return the drawn number
         if (game_->drawNumber()) {
             // Get the last drawn number from the NumberDrawer
             auto numberDrawer = game_->getNumberDrawer();
             if (numberDrawer && !numberDrawer->getDrawnNumbers().empty()) {
                 drawnNumber = numberDrawer->getDrawnNumbers().back();
                 
+                // Add column prefix for better display
+                std::string displayText = "Last Number: ";
+                if (drawnNumber >= 1 && drawnNumber <= 15) displayText += "B-" + std::to_string(drawnNumber);
+                else if (drawnNumber >= 16 && drawnNumber <= 30) displayText += "I-" + std::to_string(drawnNumber);
+                else if (drawnNumber >= 31 && drawnNumber <= 45) displayText += "N-" + std::to_string(drawnNumber);
+                else if (drawnNumber >= 46 && drawnNumber <= 60) displayText += "G-" + std::to_string(drawnNumber);
+                else if (drawnNumber >= 61 && drawnNumber <= 75) displayText += "O-" + std::to_string(drawnNumber);
+                else displayText += std::to_string(drawnNumber);
+                
                 // Update the drawn number display
-                drawnNumberLabel_->setText("Last Number: " + std::to_string(drawnNumber));
+                drawnNumberLabel_->setText(displayText);
             }
             
+            // Force complete UI refresh after drawing a number
             updateUI();
+            
+            // If a cell was selected, update its info display to reflect new matched state
+            if (selectedRow_ >= 0 && selectedCol_ >= 0) {
+                // Re-trigger cell click to update the cell info display
+                onBoardCellClick(selectedRow_, selectedCol_);
+            }
+            
+            // Force layout refresh for all UI components
+            if (mainContainer_) {
+                mainContainer_->layout();
+            }
+            if (leftPanel_) {
+                leftPanel_->layout();
+            }
+            if (rightPanel_) {
+                rightPanel_->layout();
+            }
+            if (boardPanel_) {
+                boardPanel_->layout();
+            }
+            if (historyPanel_) {
+                historyPanel_->layout();
+            }
+            if (enhancerPanel_) {
+                enhancerPanel_->layout();
+            }
+            
+            // Force UI manager to re-layout all components
+            if (uiManager_) {
+                uiManager_->layoutAll();
+            }
         }
     }
     
@@ -486,17 +541,9 @@ private:
         std::cout << "\n=== ENHANCER SHOP ===\n";
         game_->getEnhancerManager()->printEnhancers();
         
-        // Add a random enhancer if space available
-        if (game_->getEnhancerManager()->canAddEnhancer()) {
-            auto shopEnhancers = game_->getEnhancerManager()->generateShopEnhancers(1);
-            if (!shopEnhancers.empty()) {
-                game_->addEnhancer(shopEnhancers[0]);
-                std::cout << "Added random enhancer: " << shopEnhancers[0]->getName() << "\n";
-                updateUI();
-            }
-        } else {
-            std::cout << "Maximum enhancers reached (5/5)\n";
-        }
+        // Only show enhancers, don't add new ones automatically
+        // The user can use the enhancer shop through other game mechanics
+        std::cout << "View enhancers complete. Use game mechanics to purchase enhancers.\n";
     }
     
     void onBoardCellClick(int row, int col) {
@@ -532,8 +579,49 @@ private:
         
         cellInfoLabel_->setText(cellInfo);
         
-        // Update UI to show selection
-        updateUI();
+        // Update only the board display to show selection, without full UI refresh
+        // Full UI updates can interfere with selection state
+        auto gameBoard = game_->getPlayerBoard();
+        for (int r = 0; r < 5; ++r) {
+            for (int c = 0; c < 5; ++c) {
+                const auto& cellRef = gameBoard->getCell(r, c);
+                std::string cellText;
+                
+                if (cellRef.getType() == CellType::FREE) {
+                    cellText = "FREE";
+                } else {
+                    cellText = std::to_string(cellRef.getNumber());
+                }
+                
+                // Apply colors based on matched state and selection
+                SDL_Color backgroundColor, textColor, borderColor;
+                
+                if (cellRef.isMatched() && r == selectedRow_ && c == selectedCol_) {
+                    // Matched AND selected cell - bright purple to show both states
+                    backgroundColor = {200, 50, 200, 255}; // Purple background for matched+selected
+                    textColor = {255, 255, 255, 255};      // White text
+                    borderColor = {255, 215, 0, 255};      // Gold border to indicate matched
+                } else if (cellRef.isMatched()) {
+                    // Matched cells - bright orange background (no stars)
+                    backgroundColor = {255, 165, 0, 255};
+                    textColor = {255, 255, 255, 255};
+                    borderColor = {255, 215, 0, 255};
+                } else if (r == selectedRow_ && c == selectedCol_) {
+                    // Selected cell - blue
+                    backgroundColor = {50, 100, 200, 255};
+                    textColor = {255, 255, 255, 255};
+                    borderColor = {20, 60, 150, 255};
+                } else {
+                    // Normal cells - gray
+                    backgroundColor = {100, 100, 100, 255};
+                    textColor = {255, 255, 255, 255};
+                    borderColor = {50, 50, 50, 255};
+                }
+                
+                boardButtons_[r][c]->setText(cellText);
+                boardButtons_[r][c]->setColors(backgroundColor, textColor, borderColor);
+            }
+        }
         
         // Also print to console for debugging
         std::cout << "\n=== CELL SELECTED ===\n";
@@ -608,16 +696,16 @@ private:
         enhancerContainer_->clearChildren();
         enhancerButtons_.clear();
         
-        // Get active enhancers
+        // Get active enhancers - display all enhancers
         const auto& enhancers = enhancerManager->getEnhancers();
         
         for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
             const auto& enhancer = enhancers[i];
             
-            // Create smaller enhancer buttons to fit above bingo board
+            // Create enhancer buttons to fit multiple buttons nicely
             auto enhancerButton = std::make_shared<UIButton>(
-                enhancer->getName().substr(0, 3), // Show first 3 characters for better fit
-                0, 0, 70, 60, *sdlManager_, // Smaller size: 70x60 instead of 80x80
+                enhancer->getName().substr(0, 6), // Show first 6 characters for compact display
+                0, 0, 80, 60, *sdlManager_, // Compact size: 80x60 to fit up to 5 enhancers
                 [this, i]() { onEnhancerClick(i); }
             );
             
@@ -655,22 +743,23 @@ private:
         tooltipText_ = "";
         
         // Only show tooltip in enhancer area (above bingo board)
-        // Enhancer panel is at position (280, 0) with size (420, 100)
+        // Enhancer panel is at position (280, 25) with size (420, 75) for enhancer container
         if (mouseX_ >= 280 && mouseX_ <= 700 && mouseY_ >= 25 && mouseY_ <= 100) {
             if (game_ && game_->getEnhancerManager()) {
                 const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
                 
                 // Calculate which enhancer button the mouse is over
-                int enhancerStartX = 290; // Approximate start position
-                int enhancerWidth = 80;   // Each enhancer block width
-                int enhancerSpacing = 5;  // Spacing between blocks
+                // Updated for compact 80x60 buttons with horizontal layout
+                int enhancerStartX = 290; // Start position with padding
+                int enhancerWidth = 80;   // Each enhancer button width (matching button size)
+                int enhancerSpacing = 5;  // Spacing between buttons
                 
                 for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
                     int blockX = enhancerStartX + i * (enhancerWidth + enhancerSpacing);
-                    int blockY = 50; // Approximate Y position of enhancer blocks
+                    int blockY = 35; // Y position of enhancer buttons (adjusted for title)
                     
                     if (mouseX_ >= blockX && mouseX_ <= blockX + enhancerWidth &&
-                        mouseY_ >= blockY && mouseY_ <= blockY + 70) {
+                        mouseY_ >= blockY && mouseY_ <= blockY + 60) { // Height matches button height
                         showingTooltip_ = true;
                         tooltipText_ = enhancers[i]->getName() + "\n" + enhancers[i]->getDescription();
                         break;

@@ -21,6 +21,7 @@ set(CONSOLE_SOURCES
     src/Game/BingoBoard.cpp
     src/Game/BingoCell.cpp
     src/Game/NumberDrawer.cpp
+    src/Game/FloorManager.cpp
     src/Game/ScoreSystem.cpp
     src/Items/ScoreEnhancer.cpp
     src/Items/EnhancerManager.cpp
@@ -36,6 +37,7 @@ set(DEMO_SOURCES
     src/Game/BingoBoard.cpp
     src/Game/BingoCell.cpp
     src/Game/NumberDrawer.cpp
+    src/Game/FloorManager.cpp
     src/Game/ScoreSystem.cpp
     src/Items/ScoreEnhancer.cpp
     src/Items/EnhancerManager.cpp
@@ -68,6 +70,7 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/Game/BingoBoard.cpp
         src/Game/BingoCell.cpp
         src/Game/NumberDrawer.cpp
+        src/Game/FloorManager.cpp
         src/Game/ScoreSystem.cpp
         src/Items/ScoreEnhancer.cpp
         src/Items/EnhancerManager.cpp

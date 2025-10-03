@@ -9,6 +9,7 @@ BingoGame::BingoGame()
     : playerBoard_(std::make_unique<BingoBoard>()),
       numberDrawer_(std::make_unique<NumberDrawer>()),
       enhancerManager_(std::make_unique<EnhancerManager>()),
+      floorManager_(std::make_unique<FloorManager>()),
       gameState_(GameState::MENU),
       currentRoomType_(RoomType::NORMAL_BATTLE),
       playerShield_(0),
@@ -30,6 +31,11 @@ BingoGame::BingoGame()
 }
 
 void BingoGame::initialize() {
+    // Load floor configuration
+    if (!floorManager_->loadFloorsConfig()) {
+        std::cerr << "Warning: Failed to load floors configuration" << std::endl;
+    }
+    
     // Add some starting enhancers
     auto goldCoin = enhancerManager_->createEnhancer("GoldCoin");
     auto luckyStar = enhancerManager_->createEnhancer("LuckyStar");
@@ -41,10 +47,18 @@ void BingoGame::initialize() {
 void BingoGame::startNewGame() {
     reset();
     gameState_ = GameState::PLAYING;
-    startNewRoom(RoomType::NORMAL_BATTLE);
     
-    std::cout << "=== NEW BINGO GAME STARTED ===\n";
-    printGameState();
+    // Start with floor system
+    if (floorManager_->startFloor(1)) {
+        std::cout << "=== NEW ENHANCED BINGO GAME STARTED ===\n";
+        std::cout << floorManager_->getProgressString() << std::endl;
+        printGameState();
+    } else {
+        // Fallback to old system
+        startNewRoom(RoomType::NORMAL_BATTLE);
+        std::cout << "=== NEW BINGO GAME STARTED ===\n";
+        printGameState();
+    }
 }
 
 void BingoGame::reset() {
@@ -345,7 +359,14 @@ void BingoGame::processLineCompletions() {
     }
 }
 
-void BingoGame::checkGameEndConditions() {    
+void BingoGame::checkGameEndConditions() {
+    // Check floor system victory conditions first
+    if (floorManager_) {
+        checkStageVictoryConditions();
+        return; // Floor system handles victory conditions
+    }
+    
+    // Fallback: Original bingo check
     if (playerBoard_->isBingo()) {
         std::cout << "\n=== FULL BINGO ACHIEVED! ===\n";
         
@@ -503,4 +524,129 @@ bool BingoGame::quickLoad() {
 bool BingoGame::hasSaveFile(const std::string& filename) const {
     GameSaveManager saveManager;
     return saveManager.saveExists(filename);
+}
+
+// Floor/Stage management implementation
+bool BingoGame::startFloor(int floorId) {
+    if (!floorManager_) return false;
+    
+    bool success = floorManager_->startFloor(floorId);
+    if (success) {
+        currentFloor_ = floorId;
+        
+        // Apply board accumulation if needed
+        if (floorManager_->isBoardAccumulationActive()) {
+            floorManager_->restoreBoard(playerBoard_.get());
+        } else {
+            playerBoard_->reset();
+        }
+        
+        // Apply current stage settings
+        const Stage* stage = floorManager_->getCurrentStage();
+        if (stage) {
+            turnsRemaining_ = stage->victoryConditions.turnsLimit;
+            maxTurns_ = stage->victoryConditions.turnsLimit;
+            
+            // Apply boss effects if applicable
+            if (stage->bossEffects) {
+                floorManager_->applyBossEffects(this, *stage->bossEffects);
+            }
+        }
+    }
+    
+    return success;
+}
+
+bool BingoGame::startStage(int floorId, int stageId) {
+    if (!floorManager_) return false;
+    
+    bool success = floorManager_->startStage(floorId, stageId);
+    if (success) {
+        const Stage* stage = floorManager_->getCurrentStage();
+        if (stage) {
+            // Reset turns for new stage
+            turnsRemaining_ = stage->victoryConditions.turnsLimit;
+            maxTurns_ = stage->victoryConditions.turnsLimit;
+            
+            // Handle board persistence
+            if (stage->boardPersistence && floorManager_->isBoardAccumulationActive()) {
+                // Keep current board state
+                std::cout << "Continuing with accumulated board progress" << std::endl;
+            } else {
+                // Reset board for new stage
+                playerBoard_->reset();
+                numberDrawer_->reset();
+                std::cout << "Starting fresh for new stage" << std::endl;
+            }
+        }
+    }
+    
+    return success;
+}
+
+bool BingoGame::advanceToNextStage() {
+    if (!floorManager_) return false;
+    
+    // Preserve current board state if needed
+    const Stage* currentStage = floorManager_->getCurrentStage();
+    if (currentStage && currentStage->boardPersistence) {
+        floorManager_->preserveBoard(playerBoard_.get());
+    }
+    
+    // Apply current stage rewards
+    if (currentStage) {
+        floorManager_->applyStageRewards(this, currentStage->rewards);
+    }
+    
+    bool success = floorManager_->advanceToNextStage();
+    if (success) {
+        const Stage* newStage = floorManager_->getCurrentStage();
+        if (newStage) {
+            // Set up new stage
+            turnsRemaining_ = newStage->victoryConditions.turnsLimit;
+            maxTurns_ = newStage->victoryConditions.turnsLimit;
+            
+            // Handle board state
+            if (newStage->boardPersistence && floorManager_->isBoardAccumulationActive()) {
+                floorManager_->restoreBoard(playerBoard_.get());
+            } else {
+                playerBoard_->reset();
+                numberDrawer_->reset();
+            }
+            
+            // Apply boss effects if applicable
+            if (newStage->bossEffects) {
+                floorManager_->applyBossEffects(this, *newStage->bossEffects);
+            }
+        }
+    } else if (floorManager_->isGameComplete()) {
+        gameState_ = GameState::VICTORY;
+        std::cout << "=== CONGRATULATIONS! GAME COMPLETED! ===" << std::endl;
+    }
+    
+    return success;
+}
+
+bool BingoGame::completeCurrentStage() {
+    if (!floorManager_) return false;
+    
+    return floorManager_->completeCurrentStage();
+}
+
+void BingoGame::checkStageVictoryConditions() {
+    if (!floorManager_) return;
+    
+    if (floorManager_->checkVictoryConditions(this)) {
+        std::cout << "\n=== STAGE VICTORY CONDITIONS MET! ===" << std::endl;
+        
+        if (completeCurrentStage()) {
+            // Auto-advance to next stage after short delay
+            if (!advanceToNextStage()) {
+                // Game completed or failed to advance
+                if (floorManager_->isGameComplete()) {
+                    gameState_ = GameState::VICTORY;
+                }
+            }
+        }
+    }
 }

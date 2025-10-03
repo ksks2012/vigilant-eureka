@@ -2,6 +2,7 @@
 
 #include "BingoBoard.h"
 #include "NumberDrawer.h"
+#include "FloorManager.h"
 #include "../Items/EnhancerManager.h"
 #include <memory>
 #include <string>
@@ -33,6 +34,7 @@ private:
     std::unique_ptr<BingoBoard> playerBoard_;
     std::unique_ptr<NumberDrawer> numberDrawer_;
     std::unique_ptr<EnhancerManager> enhancerManager_;
+    std::unique_ptr<FloorManager> floorManager_;
     
     GameState gameState_;
     RoomType currentRoomType_;
@@ -80,6 +82,13 @@ public:
     void endRoom();
     void startNewRoom(RoomType roomType);
     
+    // Floor/Stage management
+    bool startFloor(int floorId);
+    bool startStage(int floorId, int stageId);
+    bool advanceToNextStage();
+    bool completeCurrentStage();
+    void checkStageVictoryConditions();
+    
     // Player actions
     bool useRedraw();
     bool addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer);
@@ -96,6 +105,7 @@ public:
     BingoBoard* getPlayerBoard() const { return playerBoard_.get(); }
     NumberDrawer* getNumberDrawer() const { return numberDrawer_.get(); }
     EnhancerManager* getEnhancerManager() const { return enhancerManager_.get(); }
+    FloorManager* getFloorManager() const { return floorManager_.get(); }
     
     int getPlayerHealth() const { return playerHealth_; }
     int getMaxPlayerHealth() const { return maxPlayerHealth_; }

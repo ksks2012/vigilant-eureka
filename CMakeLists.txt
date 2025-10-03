@@ -50,6 +50,25 @@ add_executable(BingoConsole ${CONSOLE_SOURCES})
 # Create demo executable
 add_executable(BingoDemo ${DEMO_SOURCES})
 
+# Simulator version source files
+set(SIMULATOR_SOURCES
+    src/simulator_main.cpp
+    src/Simulator/BingoSimulator.cpp
+    src/Game/BingoGame.cpp
+    src/Game/BingoBoard.cpp
+    src/Game/BingoCell.cpp
+    src/Game/NumberDrawer.cpp
+    src/Game/ScoreSystem.cpp
+    src/Items/ScoreEnhancer.cpp
+    src/Items/EnhancerManager.cpp
+    src/Items/SimpleEnhancers.cpp
+    src/Config/GameConfig.cpp
+    src/Config/GameSaveManager.cpp
+)
+
+# Create simulator executable
+add_executable(BingoSimulator ${SIMULATOR_SOURCES})
+
 # Compiler-specific options
 if(MSVC)
     target_compile_definitions(BingoConsole PRIVATE _CRT_SECURE_NO_WARNINGS)

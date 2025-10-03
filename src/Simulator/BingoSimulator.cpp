@@ -193,7 +193,7 @@ SimulationResult BingoSimulator::runSimulation(const SimulationConfig& config) {
 PatternResult BingoSimulator::analyzePattern(PatternType type, int numSimulations) {
     PatternResult result;
     result.type = type;
-    result.name = "Pattern_" + std::to_string(static_cast<int>(type));
+    result.name = getPatternTypeName(type);
     
     std::vector<int> completionDraws;
     std::vector<int> completionScores;
@@ -722,5 +722,38 @@ void BingoSimulator::profilePatternAnalysis() {
         
         std::cout << "Pattern " << static_cast<int>(pattern) 
                   << " analysis time: " << duration.count() << " ms\n";
+    }
+}
+
+std::string BingoSimulator::getPatternTypeName(PatternType type) const {
+    switch (type) {
+        case PatternType::SINGLE_CELL:
+            return "SINGLE_CELL";
+        case PatternType::ANY_NUMBER:
+            return "ANY_NUMBER";
+        case PatternType::HORIZONTAL_LINE:
+            return "HORIZONTAL_LINE";
+        case PatternType::VERTICAL_LINE:
+            return "VERTICAL_LINE";
+        case PatternType::DIAGONAL_LINE:
+            return "DIAGONAL_LINE";
+        case PatternType::ANY_LINE:
+            return "ANY_LINE";
+        case PatternType::TWO_LINES:
+            return "TWO_LINES";
+        case PatternType::FULL_HOUSE:
+            return "FULL_HOUSE";
+        case PatternType::FOUR_CORNERS:
+            return "FOUR_CORNERS";
+        case PatternType::CENTER_CROSS:
+            return "CENTER_CROSS";
+        case PatternType::X_PATTERN:
+            return "X_PATTERN";
+        case PatternType::OUTER_FRAME:
+            return "OUTER_FRAME";
+        case PatternType::CUSTOM_PATTERN:
+            return "CUSTOM_PATTERN";
+        default:
+            return "UNKNOWN_PATTERN";
     }
 }

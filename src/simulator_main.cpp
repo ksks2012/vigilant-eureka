@@ -23,9 +23,13 @@ void printUsage() {
     std::cout << "  --compare-enhancers         Compare enhancer combinations\n";
     std::cout << "  -h, --help                  Show this help message\n\n";
     
-    std::cout << "Pattern Types:\n";
-    std::cout << "  horizontal, vertical, diagonal, any_line, two_lines,\n";
-    std::cout << "  full_house, four_corners, center_cross, x_pattern\n\n";
+    std::cout << "Pattern Types (short/full names):\n";
+    std::cout << "  single_cell/SINGLE_CELL, any_number/ANY_NUMBER\n";
+    std::cout << "  horizontal/HORIZONTAL_LINE, vertical/VERTICAL_LINE, diagonal/DIAGONAL_LINE\n";
+    std::cout << "  any_line/ANY_LINE, two_lines/TWO_LINES, full_house/FULL_HOUSE\n";
+    std::cout << "  four_corners/FOUR_CORNERS, center_cross/CENTER_CROSS\n";
+    std::cout << "  x_pattern/X_PATTERN, outer_frame/OUTER_FRAME\n";
+    std::cout << "  custom_pattern/CUSTOM_PATTERN\n\n";
     
     std::cout << "Enhancer Types:\n";
     std::cout << "  GoldCoin, LuckyStar, MultiplierMirror, LineGem, ScoreBomb\n\n";
@@ -68,15 +72,20 @@ void printBenchmarkResults(double simulationsPerSecond) {
 }
 
 PatternType parsePatternType(const std::string& patternName) {
-    if (patternName == "horizontal") return PatternType::HORIZONTAL_LINE;
-    if (patternName == "vertical") return PatternType::VERTICAL_LINE;
-    if (patternName == "diagonal") return PatternType::DIAGONAL_LINE;
-    if (patternName == "any_line") return PatternType::ANY_LINE;
-    if (patternName == "two_lines") return PatternType::TWO_LINES;
-    if (patternName == "full_house") return PatternType::FULL_HOUSE;
-    if (patternName == "four_corners") return PatternType::FOUR_CORNERS;
-    if (patternName == "center_cross") return PatternType::CENTER_CROSS;
-    if (patternName == "x_pattern") return PatternType::X_PATTERN;
+    // Support both short names and full enum names
+    if (patternName == "single_cell" || patternName == "SINGLE_CELL") return PatternType::SINGLE_CELL;
+    if (patternName == "any_number" || patternName == "ANY_NUMBER") return PatternType::ANY_NUMBER;
+    if (patternName == "horizontal" || patternName == "HORIZONTAL_LINE") return PatternType::HORIZONTAL_LINE;
+    if (patternName == "vertical" || patternName == "VERTICAL_LINE") return PatternType::VERTICAL_LINE;
+    if (patternName == "diagonal" || patternName == "DIAGONAL_LINE") return PatternType::DIAGONAL_LINE;
+    if (patternName == "any_line" || patternName == "ANY_LINE") return PatternType::ANY_LINE;
+    if (patternName == "two_lines" || patternName == "TWO_LINES") return PatternType::TWO_LINES;
+    if (patternName == "full_house" || patternName == "FULL_HOUSE") return PatternType::FULL_HOUSE;
+    if (patternName == "four_corners" || patternName == "FOUR_CORNERS") return PatternType::FOUR_CORNERS;
+    if (patternName == "center_cross" || patternName == "CENTER_CROSS") return PatternType::CENTER_CROSS;
+    if (patternName == "x_pattern" || patternName == "X_PATTERN") return PatternType::X_PATTERN;
+    if (patternName == "outer_frame" || patternName == "OUTER_FRAME") return PatternType::OUTER_FRAME;
+    if (patternName == "custom_pattern" || patternName == "CUSTOM_PATTERN") return PatternType::CUSTOM_PATTERN;
     
     std::cerr << "Warning: Unknown pattern type '" << patternName << "'\n";
     return PatternType::HORIZONTAL_LINE; // Default fallback

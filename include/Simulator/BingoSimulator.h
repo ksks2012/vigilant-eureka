@@ -213,6 +213,9 @@ private:
     double calculateStdDev(const std::vector<int>& data, double mean) const;
     std::vector<int> createHistogram(const std::vector<int>& data, int bins) const;
     
+    // Pattern name conversion
+    std::string getPatternTypeName(PatternType type) const;
+    
     // Configuration helpers
     bool validateConfig(const SimulationConfig& config) const;
     void setDefaultConfig();

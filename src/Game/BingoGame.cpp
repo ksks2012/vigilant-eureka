@@ -455,6 +455,58 @@ std::string BingoGame::getGameStateStringInternal() const {
     return oss.str();
 }
 
+// Number pool status methods
+std::string BingoGame::getNumberPoolStatus() const {
+    std::ostringstream oss;
+    
+    int remainingCount = numberDrawer_->getRemainingCount();
+    int drawnCount = numberDrawer_->getDrawnCount();
+    int totalNumbers = 75; // Standard bingo has 75 numbers
+    
+    oss << "=== NUMBER POOL STATUS ===\n";
+    oss << "Total Numbers: " << totalNumbers << "\n";
+    oss << "Remaining: " << remainingCount << "\n";
+    oss << "Drawn: " << drawnCount << "\n";
+    oss << "Progress: " << drawnCount << "/" << totalNumbers 
+        << " (" << (drawnCount * 100 / totalNumbers) << "%)\n";
+    
+    // Check for enhancer effects that might modify the pool
+    if (enhancerManager_) {
+        const auto& enhancers = enhancerManager_->getEnhancers();
+        bool hasPoolModifiers = false;
+        
+        for (const auto& enhancer : enhancers) {
+            if (enhancer && (enhancer->getName() == "NumberDuplicator" || 
+                           enhancer->getName() == "NumberEraser" ||
+                           enhancer->getName() == "PoolShuffler")) {
+                hasPoolModifiers = true;
+                break;
+            }
+        }
+        
+        if (hasPoolModifiers) {
+            oss << "\nNOTE: Active enhancers may affect number availability!\n";
+        }
+    }
+    
+    // Warning if pool is getting low
+    if (remainingCount <= 10 && remainingCount > 0) {
+        oss << "\nWARNING: Number pool is running low!\n";
+    } else if (remainingCount == 0) {
+        oss << "\nALERT: Number pool is exhausted!\n";
+    }
+    
+    return oss.str();
+}
+
+int BingoGame::getRemainingNumbersCount() const {
+    return numberDrawer_->getRemainingCount();
+}
+
+int BingoGame::getDrawnNumbersCount() const {
+    return numberDrawer_->getDrawnCount();
+}
+
 // State setters for save/load system
 void BingoGame::setPlayerHealth(int health) {
     playerHealth_ = std::max(0, health);

@@ -42,6 +42,7 @@ private:
     std::shared_ptr<UIButton> drawButton_;
     std::shared_ptr<UIButton> redrawButton_;
     std::shared_ptr<UIButton> enhancersButton_;
+    std::shared_ptr<UIButton> numberPoolButton_;    // New button for number pool status
     std::shared_ptr<UIButton> saveButton_;
     std::shared_ptr<UIButton> loadButton_;
     std::shared_ptr<UIButton> quitButton_;
@@ -74,6 +75,7 @@ public:
     using DrawNumberCallback = std::function<void()>;
     using UseRedrawCallback = std::function<void()>;
     using ViewEnhancersCallback = std::function<void()>;
+    using ViewNumberPoolCallback = std::function<void()>;     // New callback type
     using SaveGameCallback = std::function<void()>;
     using LoadGameCallback = std::function<void()>;
     using QuitCallback = std::function<void()>;
@@ -115,6 +117,7 @@ public:
     void setDrawNumberCallback(DrawNumberCallback callback);
     void setUseRedrawCallback(UseRedrawCallback callback);
     void setViewEnhancersCallback(ViewEnhancersCallback callback);
+    void setViewNumberPoolCallback(ViewNumberPoolCallback callback);  // New callback setter
     void setSaveGameCallback(SaveGameCallback callback);
     void setLoadGameCallback(LoadGameCallback callback);
     void setQuitCallback(QuitCallback callback);
@@ -149,6 +152,7 @@ private:
     DrawNumberCallback onDrawNumber_;
     UseRedrawCallback onUseRedraw_;
     ViewEnhancersCallback onViewEnhancers_;
+    ViewNumberPoolCallback onViewNumberPool_;    // New callback member
     SaveGameCallback onSaveGame_;
     LoadGameCallback onLoadGame_;
     QuitCallback onQuit_;

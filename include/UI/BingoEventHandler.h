@@ -24,6 +24,7 @@ public:
     void onDrawNumber();
     void onUseRedraw();
     void onViewEnhancers();
+    void onViewNumberPool();    // New method for number pool status
     void onSaveGame();
     void onLoadGame();
     void onQuitGame();

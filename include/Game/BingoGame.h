@@ -123,6 +123,11 @@ public:
     std::string getRoomTypeString() const;
     std::string getRoomDescription() const;
     
+    // Number pool status
+    std::string getNumberPoolStatus() const;
+    int getRemainingNumbersCount() const;
+    int getDrawnNumbersCount() const;
+    
     // Utility
     void printGameState() const;
     void printStats() const;

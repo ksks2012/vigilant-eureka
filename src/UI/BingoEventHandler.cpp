@@ -13,6 +13,7 @@ void BingoEventHandler::setupUICallbacks() {
     ui_->setDrawNumberCallback([this]() { onDrawNumber(); });
     ui_->setUseRedrawCallback([this]() { onUseRedraw(); });
     ui_->setViewEnhancersCallback([this]() { onViewEnhancers(); });
+    ui_->setViewNumberPoolCallback([this]() { onViewNumberPool(); });  // New callback
     ui_->setSaveGameCallback([this]() { onSaveGame(); });
     ui_->setLoadGameCallback([this]() { onLoadGame(); });
     ui_->setQuitCallback([this]() { onQuitGame(); });
@@ -129,6 +130,22 @@ void BingoEventHandler::onViewEnhancers() {
     // Only show enhancers, don't add new ones automatically
     // The user can use the enhancer shop through other game mechanics
     std::cout << "View enhancers complete. Use game mechanics to purchase enhancers.\n";
+}
+
+void BingoEventHandler::onViewNumberPool() {
+    if (!game_) return;
+    
+    // Display number pool status in console
+    std::cout << "\n" << game_->getNumberPoolStatus() << "\n";
+    
+    // Also update UI status to show brief info
+    if (ui_) {
+        int remaining = game_->getRemainingNumbersCount();
+        int drawn = game_->getDrawnNumbersCount();
+        std::string statusText = "Pool Status: " + std::to_string(remaining) + 
+                                " remaining, " + std::to_string(drawn) + " drawn";
+        ui_->setStatusText(statusText);
+    }
 }
 
 void BingoEventHandler::onSaveGame() {

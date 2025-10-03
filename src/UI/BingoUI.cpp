@@ -95,6 +95,13 @@ void BingoUI::createLeftPanel() {
     );
     leftPanel_->addChild(enhancersButton_);
     
+    // Number Pool Status button
+    numberPoolButton_ = std::make_shared<UIButton>(
+        "Number Pool Status", 0, 0, 250, 40, sdlManager_,
+        [this]() { if (onViewNumberPool_) onViewNumberPool_(); }
+    );
+    leftPanel_->addChild(numberPoolButton_);
+    
     // Save and Load buttons
     saveButton_ = std::make_shared<UIButton>(
         "Save Game", 0, 0, 120, 40, sdlManager_,
@@ -263,6 +270,10 @@ void BingoUI::setUseRedrawCallback(UseRedrawCallback callback) {
 
 void BingoUI::setViewEnhancersCallback(ViewEnhancersCallback callback) {
     onViewEnhancers_ = callback;
+}
+
+void BingoUI::setViewNumberPoolCallback(ViewNumberPoolCallback callback) {
+    onViewNumberPool_ = callback;
 }
 
 void BingoUI::setSaveGameCallback(SaveGameCallback callback) {

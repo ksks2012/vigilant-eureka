@@ -17,7 +17,7 @@ TESTING_DIR="$PROJECT_ROOT/testing"
 BUILD_DIR="$PROJECT_ROOT/build_tests"
 
 # Common compile flags and includes
-CXX_FLAGS="-std=c++17 -Wall -Wextra"
+CXX_FLAGS="-std=c++17 -Wall -Wextra -Wpedantic"
 INCLUDE_DIRS="-I $PROJECT_ROOT/include -I $PROJECT_ROOT/lib"
 
 # Common source files needed for compilation

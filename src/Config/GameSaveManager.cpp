@@ -345,9 +345,9 @@ bool GameSaveManager::deserializeBoardState(BingoBoard* board, const json& board
         
         // Restore board cells
         const auto& cellsJson = boardJson["cells"];
-        for (int row = 0; row < board->getBoardSize() && row < cellsJson.size(); ++row) {
+        for (int row = 0; row < board->getBoardSize() && row < static_cast<int>(cellsJson.size()); ++row) {
             const auto& rowJson = cellsJson[row];
-            for (int col = 0; col < board->getBoardSize() && col < rowJson.size(); ++col) {
+            for (int col = 0; col < board->getBoardSize() && col < static_cast<int>(rowJson.size()); ++col) {
                 const auto& cellJson = rowJson[col];
                 
                 BingoCell& cell = board->getCell(row, col);

@@ -5,8 +5,8 @@
 #include <iostream>
 
 BingoUI::BingoUI(SDLManager& sdlManager, std::shared_ptr<BingoGame> game)
-    : sdlManager_(sdlManager), game_(game), selectedRow_(-1), selectedCol_(-1),
-      mouseX_(0), mouseY_(0), showingTooltip_(false), lastDrawnCount_(0) {
+    : sdlManager_(sdlManager), game_(game), lastDrawnCount_(0), selectedRow_(-1), selectedCol_(-1),
+      mouseX_(0), mouseY_(0), showingTooltip_(false) {
 }
 
 BingoUI::~BingoUI() = default;
@@ -622,7 +622,7 @@ void BingoUI::rebuildHistoryDisplay(const std::vector<int>& drawnNumbers) {
     updateHistoryColors(totalNumbers);
 }
 
-void BingoUI::addHistoryEntry(int number, size_t index, size_t totalCount) {
+void BingoUI::addHistoryEntry(int number, size_t /*index*/, size_t /*totalCount*/) {
     std::string numberText = formatDrawnNumber(number);
     
     auto historyLabel = std::make_shared<UILabel>(0, 0, 280, 25, sdlManager_, numberText);
@@ -638,7 +638,7 @@ void BingoUI::addHistoryEntry(int number, size_t index, size_t totalCount) {
     }
 }
 
-void BingoUI::updateHistoryColors(size_t totalCount) {
+void BingoUI::updateHistoryColors(size_t /*totalCount*/) {
     // Update colors for all history labels based on their position
     // Index 0 = newest (top), higher indices = older (bottom)
     auto& config = GameConfig::getInstance();

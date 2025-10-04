@@ -35,13 +35,13 @@ bool ScoreSystem::isHighScore(int score) const {
     return score > highScores_.back().score;
 }
 
-bool ScoreSystem::loadFromFile(const std::string& filename) {
+bool ScoreSystem::loadFromFile(const std::string& /*filename*/) {
     // TODO: Implement file loading
     // For MVP, just return false (use default scores)
     return false;
 }
 
-bool ScoreSystem::saveToFile(const std::string& filename) const {
+bool ScoreSystem::saveToFile(const std::string& /*filename*/) const {
     // TODO: Implement file saving
     // For MVP, just return true (no actual saving)
     return true;

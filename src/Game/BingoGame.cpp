@@ -84,7 +84,7 @@ void BingoGame::reset() {
     gameState_ = GameState::MENU;
 }
 
-void BingoGame::update(float deltaTime) {
+void BingoGame::update(float /*deltaTime*/) {
     // Update game logic based on current state
     switch (gameState_) {
         case GameState::PLAYING:
@@ -178,7 +178,7 @@ void BingoGame::endRoom() {
     }
     
     // Start next room (simplified logic for MVP)
-    RoomType nextRoom = (roomsCleared_ % 3 == 0) ? RoomType::BOSS_BATTLE : RoomType::NORMAL_BATTLE;
+    // RoomType nextRoom = (roomsCleared_ % 3 == 0) ? RoomType::BOSS_BATTLE : RoomType::NORMAL_BATTLE;
     
     // For now, go to rest room first
     gameState_ = GameState::INVENTORY; // Let player manage inventory
@@ -427,6 +427,16 @@ void BingoGame::checkGameEndConditions() {
 
 void BingoGame::applyRoomEffects() {
     switch (currentRoomType_) {
+        case RoomType::NORMAL_BATTLE:
+        case RoomType::ELITE_BATTLE:
+        case RoomType::BOSS_BATTLE:
+        case RoomType::REST:
+        case RoomType::SHOP:
+        case RoomType::EVENT:
+        case RoomType::NUMBER_STORM:
+            // No special effects for these room types yet
+            break;
+            
         case RoomType::FAST_DRAW:
             // Double the number draws per turn
             std::cout << "Fast Draw Room: Numbers will be drawn more frequently!\n";

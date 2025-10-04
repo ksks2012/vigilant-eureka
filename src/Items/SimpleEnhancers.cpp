@@ -95,7 +95,7 @@ ScoreBomb::ScoreBomb()
                     EnhancerType::SPECIAL, EnhancerRarity::RARE, 150), hasExploded_(false) {
 }
 
-int ScoreBomb::onCellMatched(int baseScore) {
+int ScoreBomb::onCellMatched(int /*baseScore*/) {
     if (!hasExploded_) {
         hasExploded_ = true;
         std::cout << "Score Bomb: BOOM! +50 points! Cell destroyed!\n";
@@ -118,7 +118,7 @@ WildCard::WildCard()
                     EnhancerType::SPECIAL, EnhancerRarity::EPIC, 250) {
 }
 
-int WildCard::onCellMatched(int baseScore) {
+int WildCard::onCellMatched(int /*baseScore*/) {
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> dis(10, 30);

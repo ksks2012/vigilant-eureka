@@ -93,7 +93,8 @@ public:
     // Board accumulation system
     void preserveBoard(const BingoBoard* board);
     void restoreBoard(BingoBoard* board) const;
-    void resetAccumulatedBoard();
+    void resetAccumulatedBoard();       // Reset everything including board numbers
+    void resetAccumulatedBoardState();  // Reset matches/score only, keep board numbers
     
     // Number pool preservation (for board persistence across stages)
     void preserveNumberPool(const class NumberDrawer* drawer);

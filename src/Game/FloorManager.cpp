@@ -191,9 +191,9 @@ bool FloorManager::startFloor(int floorId) {
     currentFloorId_ = floorId;
     currentStageId_ = 1;
     
-    // Reset accumulated board unless carrying over from previous floor
+    // Reset accumulated board state but keep board numbers when starting new floor
     if (!isBoardAccumulationActive() || currentStageId_ == 1) {
-        resetAccumulatedBoard();
+        resetAccumulatedBoardState();  // Only reset matches/score, keep board numbers
     }
     
     std::cout << "=== ENTERING FLOOR " << floorId << ": " 
@@ -389,13 +389,19 @@ void FloorManager::restoreBoard(BingoBoard* board) const {
 }
 
 void FloorManager::resetAccumulatedBoard() {
+    // Reset board numbers (for complete game restart)
     for (auto& row : accumulatedBoardNumbers_) {
         std::fill(row.begin(), row.end(), 0);
     }
+    resetAccumulatedBoardState();
+}
+
+void FloorManager::resetAccumulatedBoardState() {
+    // Reset matches and score, but keep board numbers
     accumulatedMatches_.clear();
     accumulatedScore_ = 0;
     
-    // Also reset number pool when resetting board
+    // Also reset number pool when resetting board state
     resetAccumulatedNumberPool();
 }
 

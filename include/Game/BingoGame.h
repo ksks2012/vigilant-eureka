@@ -40,13 +40,14 @@ private:
     RoomType currentRoomType_;
     
     // Game stats
-    int playerHealth_;
-    int maxPlayerHealth_;
+    int playerCoins_;
+    int maxPlayerCoins_;
     int playerShield_;
     int currentScore_;
     int highScore_;
     int turnsRemaining_;
     int maxTurns_;
+    int drawCost_;  // Cost per number draw
     
     // Room stats
     int roomsCleared_;
@@ -110,8 +111,9 @@ public:
     EnhancerManager* getEnhancerManager() const { return enhancerManager_.get(); }
     FloorManager* getFloorManager() const { return floorManager_.get(); }
     
-    int getPlayerHealth() const { return playerHealth_; }
-    int getMaxPlayerHealth() const { return maxPlayerHealth_; }
+    int getPlayerCoins() const { return playerCoins_; }
+    int getMaxPlayerCoins() const { return maxPlayerCoins_; }
+    int getDrawCost() const { return drawCost_; }
     int getPlayerShield() const { return playerShield_; }
     int getCurrentScore() const { return currentScore_; }
     int getHighScore() const { return highScore_; }
@@ -143,14 +145,16 @@ public:
     
     // Scoring and effects
     void addScore(int points);
-    void takeDamage(int damage);
-    void heal(int amount);
+    void spendCoins(int amount);
+    void gainCoins(int amount);
+    bool canAffordDraw() const;
     void addShield(int amount);
     void addRedrawCharge();
     
     // State setters (for save/load system)
-    void setPlayerHealth(int health);
-    void setMaxPlayerHealth(int maxHealth);
+    void setPlayerCoins(int coins);
+    void setMaxPlayerCoins(int maxCoins);
+    void setDrawCost(int cost);
     void setPlayerShield(int shield);
     void setCurrentScore(int score);
     void setHighScore(int highScore);

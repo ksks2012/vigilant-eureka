@@ -99,7 +99,7 @@ struct SimulationResult {
     double winRate = 0.0;                   // P(any win condition met)
     double averageScore = 0.0;              // E[final score]
     double averageTurnsUsed = 0.0;          // E[turns consumed]
-    double averageHealthLoss = 0.0;         // E[health lost]
+    double averageCoinsSpent = 0.0;         // E[coins spent]
     
     // Pattern analysis results
     std::vector<PatternResult> patternResults;

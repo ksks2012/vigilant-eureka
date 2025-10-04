@@ -64,12 +64,12 @@ int GameConfig::getBoardSize() const {
     return getIntFromConfig("gameplay.board.size", 5);
 }
 
-int GameConfig::getInitialHealth() const {
-    return getIntFromConfig("gameplay.player.initial_health", 100);
+int GameConfig::getInitialCoins() const {
+    return getIntFromConfig("gameplay.player.initial_coins", 100);
 }
 
-int GameConfig::getMaxHealth() const {
-    return getIntFromConfig("gameplay.player.max_health", 100);
+int GameConfig::getMaxCoins() const {
+    return getIntFromConfig("gameplay.player.max_coins", 100);
 }
 
 int GameConfig::getInitialTurns() const {

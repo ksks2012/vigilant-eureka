@@ -22,8 +22,9 @@ BingoGame::BingoGame()
     
     // Initialize values from configuration
     auto& config = GameConfig::getInstance();
-    playerHealth_ = config.getInitialHealth();
-    maxPlayerHealth_ = config.getMaxHealth();
+    playerCoins_ = config.getInitialCoins();
+    maxPlayerCoins_ = config.getMaxCoins();
+    drawCost_ = 5; // Cost per number draw
     turnsRemaining_ = config.getInitialTurns();
     maxTurns_ = config.getMaxTurns();
     redrawCharges_ = config.getInitialRedrawCharges();
@@ -68,8 +69,9 @@ void BingoGame::reset() {
     
     // Reset game stats using configuration values
     auto& config = GameConfig::getInstance();
-    playerHealth_ = config.getInitialHealth();
-    maxPlayerHealth_ = config.getMaxHealth();
+    playerCoins_ = config.getInitialCoins();
+    maxPlayerCoins_ = config.getMaxCoins();
+    drawCost_ = 5; // Cost per number draw
     playerShield_ = 0;
     currentScore_ = 0;
     turnsRemaining_ = config.getInitialTurns();
@@ -103,7 +105,25 @@ void BingoGame::update(float /*deltaTime*/) {
 }
 
 bool BingoGame::drawNumber() {
-    if (gameState_ != GameState::PLAYING || turnsRemaining_ <= 0) {
+    if (gameState_ != GameState::PLAYING) {
+        return false;
+    }
+    
+    // Check if we need to spend coins (when turns are exhausted)
+    bool needsCoins = (turnsRemaining_ <= 0);
+    
+    if (needsCoins) {
+        // Check if player can afford to draw
+        if (!canAffordDraw()) {
+            std::cout << "No turns left and not enough coins to draw! Need " << drawCost_ << " coins.\n";
+            return false;
+        }
+        
+        // Spend coins for the draw
+        spendCoins(drawCost_);
+        std::cout << "Used " << drawCost_ << " coins for extra draw.\n";
+    } else if (turnsRemaining_ <= 0) {
+        std::cout << "No turns remaining!\n";
         return false;
     }
     
@@ -154,13 +174,15 @@ bool BingoGame::processNumberMatch(int number) {
 }
 
 void BingoGame::nextTurn() {
-    turnsRemaining_--;
+    if (turnsRemaining_ > 0) {
+        turnsRemaining_--;
+    }
     enhancerManager_->processTurnEnd();
     
-    std::cout << "Turn ended. " << turnsRemaining_ << " turns remaining.\n";
-    
-    if (turnsRemaining_ <= 0) {
-        endRoom();
+    if (turnsRemaining_ > 0) {
+        std::cout << "Turn ended. " << turnsRemaining_ << " turns remaining.\n";
+    } else {
+        std::cout << "Turn ended. No free turns left - additional draws will cost " << drawCost_ << " coins.\n";
     }
 }
 
@@ -256,7 +278,13 @@ void BingoGame::showShop() {
 }
 
 bool BingoGame::isGameOver() const {
-    return playerHealth_ <= 0 || gameState_ == GameState::GAME_OVER;
+    // Game over if can't afford to draw when turns are exhausted and haven't won
+    bool cannotAffordDraw = !canAffordDraw();
+    bool turnsExhausted = (turnsRemaining_ <= 0);
+    bool hasNotWon = !isVictory();
+    
+    return gameState_ == GameState::GAME_OVER || 
+           (cannotAffordDraw && turnsExhausted && hasNotWon);
 }
 
 bool BingoGame::isVictory() const {
@@ -335,39 +363,27 @@ void BingoGame::addScore(int points) {
     highScore_ = std::max(highScore_, currentScore_);
 }
 
-void BingoGame::takeDamage(int damage) {
-    int actualDamage = damage;
+void BingoGame::spendCoins(int amount) {
+    if (amount <= 0) return;
     
-    // Shield absorbs damage first
-    if (playerShield_ > 0) {
-        int shieldAbsorbed = std::min(playerShield_, actualDamage);
-        playerShield_ -= shieldAbsorbed;
-        actualDamage -= shieldAbsorbed;
-        std::cout << "Shield absorbed " << shieldAbsorbed << " damage. ";
-    }
-    
-    // Apply remaining damage to health
-    if (actualDamage > 0) {
-        playerHealth_ -= actualDamage;
-        playerHealth_ = std::max(0, playerHealth_);
-        std::cout << "Took " << actualDamage << " damage. ";
-    }
-    
-    std::cout << "HP: " << playerHealth_ << "/" << maxPlayerHealth_;
-    if (playerShield_ > 0) {
-        std::cout << " (+" << playerShield_ << " shield)";
-    }
-    std::cout << "\n";
+    playerCoins_ = std::max(0, playerCoins_ - amount);
+    std::cout << "Spent " << amount << " coins. Current: " << playerCoins_ << "/" << maxPlayerCoins_ << "\n";
 }
 
-void BingoGame::heal(int amount) {
-    int oldHealth = playerHealth_;
-    playerHealth_ = std::min(maxPlayerHealth_, playerHealth_ + amount);
-    int actualHeal = playerHealth_ - oldHealth;
+void BingoGame::gainCoins(int amount) {
+    if (amount <= 0) return;
     
-    if (actualHeal > 0) {
-        std::cout << "Healed " << actualHeal << " HP. Current: " << playerHealth_ << "/" << maxPlayerHealth_ << "\n";
+    int oldCoins = playerCoins_;
+    playerCoins_ = std::min(maxPlayerCoins_, playerCoins_ + amount);
+    int actualGain = playerCoins_ - oldCoins;
+    
+    if (actualGain > 0) {
+        std::cout << "Gained " << actualGain << " coins. Current: " << playerCoins_ << "/" << maxPlayerCoins_ << "\n";
     }
+}
+
+bool BingoGame::canAffordDraw() const {
+    return playerCoins_ >= drawCost_;
 }
 
 void BingoGame::addShield(int amount) {
@@ -443,9 +459,9 @@ void BingoGame::applyRoomEffects() {
             break;
             
         case RoomType::TRAP:
-            // Reduced health
-            takeDamage(10);
-            std::cout << "Trap Room: You triggered a trap!\n";
+            // Lose coins
+            spendCoins(20);
+            std::cout << "Trap Room: You triggered a trap and lost coins!\n";
             break;
             
         case RoomType::TREASURE:
@@ -469,7 +485,7 @@ void BingoGame::printGameState() const {
 
 void BingoGame::printStats() const {
     std::cout << "=== PLAYER STATS ===\n";
-    std::cout << "Health: " << playerHealth_ << "/" << maxPlayerHealth_;
+    std::cout << "Coins: " << playerCoins_ << "/" << maxPlayerCoins_ << " (Draw cost: " << drawCost_ << ")";
     if (playerShield_ > 0) {
         std::cout << " (+" << playerShield_ << " shield)";
     }
@@ -489,7 +505,7 @@ std::string BingoGame::getGameStateStringInternal() const {
     std::ostringstream oss;
     oss << "=== BINGO GAME STATE ===\n";
     oss << "Room: " << getRoomTypeString() << " (" << getFloorStageDisplay() << ")\n";
-    oss << "Health: " << playerHealth_ << "/" << maxPlayerHealth_;
+    oss << "Coins: " << playerCoins_ << "/" << maxPlayerCoins_ << " (Draw cost: " << drawCost_ << ")";
     if (playerShield_ > 0) {
         oss << " (+" << playerShield_ << " shield)";
     }
@@ -559,12 +575,16 @@ int BingoGame::getDrawnNumbersCount() const {
 }
 
 // State setters for save/load system
-void BingoGame::setPlayerHealth(int health) {
-    playerHealth_ = std::max(0, health);
+void BingoGame::setPlayerCoins(int coins) {
+    playerCoins_ = std::max(0, coins);
 }
 
-void BingoGame::setMaxPlayerHealth(int maxHealth) {
-    maxPlayerHealth_ = std::max(1, maxHealth);
+void BingoGame::setMaxPlayerCoins(int maxCoins) {
+    maxPlayerCoins_ = std::max(1, maxCoins);
+}
+
+void BingoGame::setDrawCost(int cost) {
+    drawCost_ = std::max(1, cost);
 }
 
 void BingoGame::setPlayerShield(int shield) {

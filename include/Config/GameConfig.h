@@ -25,8 +25,8 @@ public:
     
     // Gameplay settings
     int getBoardSize() const;
-    int getInitialHealth() const;
-    int getMaxHealth() const;
+    int getInitialCoins() const;
+    int getMaxCoins() const;
     int getInitialTurns() const;
     int getMaxTurns() const;
     int getBaseScorePerCell() const;

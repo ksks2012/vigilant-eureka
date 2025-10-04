@@ -325,15 +325,19 @@ void BingoUI::updateUI() {
     
     // Update status label with game status
     std::string status = "Turns: " + std::to_string(game_->getTurnsRemaining()) + 
-                       " | Health: " + std::to_string(game_->getPlayerHealth());
+                       " | Coins: " + std::to_string(game_->getPlayerCoins()) +
+                       "/" + std::to_string(game_->getMaxPlayerCoins()) +
+                       " (Cost: " + std::to_string(game_->getDrawCost()) + ")";
     statusLabel_->setText(status);
     
     // Update board display
     updateBoardDisplay();
     
     // Update button states
-    drawButton_->setEnabled(game_->getTurnsRemaining() > 0 && 
-                           game_->getGameState() == GameState::PLAYING);
+    // Draw button is enabled if: (has turns) OR (no turns but can afford draw)
+    bool canDraw = (game_->getTurnsRemaining() > 0) || 
+                   (game_->getTurnsRemaining() <= 0 && game_->canAffordDraw());
+    drawButton_->setEnabled(canDraw && game_->getGameState() == GameState::PLAYING);
     redrawButton_->setEnabled(game_->getRedrawCharges() > 0);
     
     // Update draw history

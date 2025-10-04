@@ -119,7 +119,7 @@ bool FloorManager::loadStageData(const nlohmann::json& stageJson, Stage& stage) 
         // Load rewards
         const auto& rewardsJson = stageJson["rewards"];
         stage.rewards.scoreBonus = rewardsJson["score_bonus"];
-        stage.rewards.healthBonus = rewardsJson["health_bonus"];
+        stage.rewards.healthBonus = rewardsJson["health_bonus"]; // Now represents coin bonus
         
         stage.rewards.enhancers.clear();
         for (const auto& enhancer : rewardsJson["enhancers"]) {
@@ -443,8 +443,8 @@ void FloorManager::applyStageRewards(BingoGame* game, const StageRewards& reward
     }
     
     if (rewards.healthBonus > 0) {
-        game->heal(rewards.healthBonus);
-        std::cout << "Health Bonus: +" << rewards.healthBonus << " HP" << std::endl;
+        game->gainCoins(rewards.healthBonus);
+        std::cout << "Coin Bonus: +" << rewards.healthBonus << " coins" << std::endl;
     }
     
     for (const auto& enhancerType : rewards.enhancers) {

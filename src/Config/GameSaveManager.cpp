@@ -149,8 +149,8 @@ json GameSaveManager::serializeGameState(const BingoGame* game) const {
     
     // Player stats
     gameJson["player"] = {
-        {"health", game->getPlayerHealth()},
-        {"max_health", game->getMaxPlayerHealth()},
+        {"coins", game->getPlayerCoins()},
+        {"max_coins", game->getMaxPlayerCoins()},
         {"shield", game->getPlayerShield()},
         {"current_score", game->getCurrentScore()},
         {"high_score", game->getHighScore()},
@@ -270,11 +270,11 @@ bool GameSaveManager::deserializeGameState(BingoGame* game, const json& gameJson
         if (gameJson.contains("player")) {
             const auto& player = gameJson["player"];
             
-            if (player.contains("health")) {
-                game->setPlayerHealth(player["health"]);
+            if (player.contains("coins")) {
+                game->setPlayerCoins(player["coins"]);
             }
-            if (player.contains("max_health")) {
-                game->setMaxPlayerHealth(player["max_health"]);
+            if (player.contains("max_coins")) {
+                game->setMaxPlayerCoins(player["max_coins"]);
             }
             if (player.contains("shield")) {
                 game->setPlayerShield(player["shield"]);

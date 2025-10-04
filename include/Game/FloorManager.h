@@ -95,6 +95,11 @@ public:
     void restoreBoard(BingoBoard* board) const;
     void resetAccumulatedBoard();
     
+    // Number pool preservation (for board persistence across stages)
+    void preserveNumberPool(const class NumberDrawer* drawer);
+    void restoreNumberPool(class NumberDrawer* drawer) const;
+    void resetAccumulatedNumberPool();
+    
     // Reward system
     void applyStageRewards(BingoGame* game, const StageRewards& rewards);
     void applyBossEffects(BingoGame* game, const BossEffects& effects);
@@ -133,6 +138,9 @@ private:
     std::vector<std::pair<int, int>> accumulatedMatches_;
     int accumulatedScore_;
     bool boardAccumulationEnabled_;
+    
+    // Number pool accumulation system
+    std::vector<int> accumulatedDrawnNumbers_;
     
     // Helper methods
     bool loadFloorData(const nlohmann::json& floorJson, Floor& floor);

@@ -32,6 +32,7 @@ private:
     
     // UI Labels
     std::shared_ptr<UILabel> titleLabel_;
+    std::shared_ptr<UILabel> floorStageLabel_;         // Floor-Stage information display
     std::shared_ptr<UILabel> scoreLabel_;
     std::shared_ptr<UILabel> statusLabel_;
     std::shared_ptr<UILabel> cellInfoLabel_;           // Cell information display

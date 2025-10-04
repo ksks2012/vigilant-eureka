@@ -58,6 +58,9 @@ private:
     int redrawCharges_;
     float luckMultiplier_;
     
+    // Victory condition tracking
+    bool stageCompleted_;  // Prevent duplicate stage completion processing
+    
 public:
     BingoGame();
     ~BingoGame() = default;
@@ -115,13 +118,18 @@ public:
     int getTurnsRemaining() const { return turnsRemaining_; }
     int getMaxTurns() const { return maxTurns_; }
     int getRoomsCleared() const { return roomsCleared_; }
-    int getCurrentFloor() const { return currentFloor_; }
+    int getCurrentFloor() const { return floorManager_ ? floorManager_->getCurrentFloorId() : currentFloor_; }
+    int getCurrentStage() const { return floorManager_ ? floorManager_->getCurrentStageId() : 1; }
     int getRedrawCharges() const { return redrawCharges_; }
     
     // Room info
     RoomType getCurrentRoomType() const { return currentRoomType_; }
     std::string getRoomTypeString() const;
     std::string getRoomDescription() const;
+    
+    // Floor and stage display
+    std::string getFloorStageDisplay() const;
+    std::string getFloorStageFullDisplay() const;
     
     // Number pool status
     std::string getNumberPoolStatus() const;

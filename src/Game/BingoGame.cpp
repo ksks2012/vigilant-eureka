@@ -17,7 +17,8 @@ BingoGame::BingoGame()
       highScore_(0),
       roomsCleared_(0),
       canRedrawCurrentNumber_(false),
-      luckMultiplier_(1.0f) {
+      luckMultiplier_(1.0f),
+      stageCompleted_(false) {
     
     // Initialize values from configuration
     auto& config = GameConfig::getInstance();
@@ -65,15 +66,20 @@ void BingoGame::reset() {
     playerBoard_->reset();
     numberDrawer_->reset();
     
-    playerHealth_ = maxPlayerHealth_;
+    // Reset game stats using configuration values
+    auto& config = GameConfig::getInstance();
+    playerHealth_ = config.getInitialHealth();
+    maxPlayerHealth_ = config.getMaxHealth();
     playerShield_ = 0;
     currentScore_ = 0;
-    turnsRemaining_ = maxTurns_;
+    turnsRemaining_ = config.getInitialTurns();
+    maxTurns_ = config.getMaxTurns();
     roomsCleared_ = 0;
     currentFloor_ = 1;
     canRedrawCurrentNumber_ = false;
     redrawCharges_ = 0;
     luckMultiplier_ = 1.0f;
+    stageCompleted_ = false;  // Reset stage completion flag
     
     gameState_ = GameState::MENU;
 }
@@ -82,7 +88,8 @@ void BingoGame::update(float deltaTime) {
     // Update game logic based on current state
     switch (gameState_) {
         case GameState::PLAYING:
-            checkGameEndConditions();
+            // Only check game end conditions when needed, not every frame
+            // This prevents infinite victory condition checks
             break;
             
         case GameState::GAME_OVER:
@@ -114,12 +121,17 @@ bool BingoGame::drawNumber() {
     if (matched) {
         std::cout << "Number matched on player board!\n";
         processLineCompletions();
+        
+        // Check victory conditions after processing match and lines
+        checkStageVictoryConditions();
     } else {
         std::cout << "No match on player board.\n";
     }
     
-    // Move to next turn
-    nextTurn();
+    // Move to next turn (unless stage is completed)
+    if (!stageCompleted_) {
+        nextTurn();
+    }
     
     return true;
 }
@@ -158,14 +170,9 @@ void BingoGame::endRoom() {
     
     roomsCleared_++;
     
-    // Check if we should advance to next floor
-    if (roomsCleared_ % 3 == 0) {
-        currentFloor_++;
-        std::cout << "Advancing to Floor " << currentFloor_ << "!\n";
-    }
-    
-    // Check victory condition
-    if (currentFloor_ > maxFloors_) {
+    // Floor progression is now handled by FloorManager system
+    // Check victory condition based on FloorManager state
+    if (floorManager_ && floorManager_->isGameComplete()) {
         gameState_ = GameState::VICTORY;
         return;
     }
@@ -275,18 +282,52 @@ std::string BingoGame::getRoomTypeString() const {
 std::string BingoGame::getRoomDescription() const {
     switch (currentRoomType_) {
         case RoomType::NORMAL_BATTLE:
-            return "Defeat the enemy by reaching 200 points or completing a line!";
+            return "Face off against standard enemies";
         case RoomType::ELITE_BATTLE:
-            return "Elite enemy! Reach 400 points or complete multiple lines!";
+            return "Challenge powerful elite foes";
         case RoomType::BOSS_BATTLE:
-            return "BOSS FIGHT! Complete specific line patterns to win!";
+            return "Confront the floor boss";
         case RoomType::REST:
-            return "Rest and reorganize your items.";
+            return "Take a moment to recover";
         case RoomType::SHOP:
-            return "Purchase new items with your score points.";
+            return "Browse and purchase enhancements";
+        case RoomType::EVENT:
+            return "Experience a special event";
+        case RoomType::TRAP:
+            return "Navigate through dangerous traps";
+        case RoomType::TREASURE:
+            return "Discover valuable rewards";
+        case RoomType::FAST_DRAW:
+            return "Rapid-fire number drawing challenge";
+        case RoomType::NUMBER_STORM:
+            return "Survive the chaos of multiple numbers";
         default:
-            return "Face the challenge ahead!";
+            return "Unknown room type";
     }
+}
+
+std::string BingoGame::getFloorStageDisplay() const {
+    if (!floorManager_) {
+        return std::to_string(currentFloor_) + "-1";
+    }
+    return std::to_string(floorManager_->getCurrentFloorId()) + "-" + std::to_string(floorManager_->getCurrentStageId());
+}
+
+std::string BingoGame::getFloorStageFullDisplay() const {
+    if (!floorManager_) {
+        return "Floor " + std::to_string(currentFloor_) + "-1";
+    }
+    
+    std::string display = "Floor " + std::to_string(floorManager_->getCurrentFloorId()) + "-" + std::to_string(floorManager_->getCurrentStageId());
+    
+    const auto* floor = floorManager_->getCurrentFloor();
+    const auto* stage = floorManager_->getCurrentStage();
+    
+    if (floor && stage) {
+        display += " (" + floor->name + " - " + stage->name + ")";
+    }
+    
+    return display;
 }
 
 void BingoGame::addScore(int points) {
@@ -424,7 +465,7 @@ void BingoGame::printStats() const {
     }
     std::cout << "\n";
     std::cout << "Score: " << currentScore_ << " (High: " << highScore_ << ")\n";
-    std::cout << "Floor: " << currentFloor_ << "/" << maxFloors_ << "\n";
+    std::cout << "Floor-Stage: " << getFloorStageDisplay() << " (" << getFloorStageFullDisplay() << ")\n";
     std::cout << "Rooms Cleared: " << roomsCleared_ << "\n";
     std::cout << "Turns Left: " << turnsRemaining_ << "/" << maxTurns_ << "\n";
     std::cout << "Redraw Charges: " << redrawCharges_ << "\n";
@@ -437,7 +478,7 @@ std::string BingoGame::getGameStateString() const {
 std::string BingoGame::getGameStateStringInternal() const {
     std::ostringstream oss;
     oss << "=== BINGO GAME STATE ===\n";
-    oss << "Room: " << getRoomTypeString() << " (Floor " << currentFloor_ << ")\n";
+    oss << "Room: " << getRoomTypeString() << " (" << getFloorStageDisplay() << ")\n";
     oss << "Health: " << playerHealth_ << "/" << maxPlayerHealth_;
     if (playerShield_ > 0) {
         oss << " (+" << playerShield_ << " shield)";
@@ -639,10 +680,11 @@ bool BingoGame::startStage(int floorId, int stageId) {
 bool BingoGame::advanceToNextStage() {
     if (!floorManager_) return false;
     
-    // Preserve current board state if needed
+    // Preserve current board and number pool state if needed
     const Stage* currentStage = floorManager_->getCurrentStage();
     if (currentStage && currentStage->boardPersistence) {
         floorManager_->preserveBoard(playerBoard_.get());
+        floorManager_->preserveNumberPool(numberDrawer_.get());
     }
     
     // Apply current stage rewards
@@ -658,12 +700,14 @@ bool BingoGame::advanceToNextStage() {
             turnsRemaining_ = newStage->victoryConditions.turnsLimit;
             maxTurns_ = newStage->victoryConditions.turnsLimit;
             
-            // Handle board state
+            // Handle board and number pool state
             if (newStage->boardPersistence && floorManager_->isBoardAccumulationActive()) {
                 floorManager_->restoreBoard(playerBoard_.get());
+                floorManager_->restoreNumberPool(numberDrawer_.get());
             } else {
                 playerBoard_->reset();
                 numberDrawer_->reset();
+                floorManager_->resetAccumulatedBoard(); // This also resets number pool
             }
             
             // Apply boss effects if applicable
@@ -686,10 +730,11 @@ bool BingoGame::completeCurrentStage() {
 }
 
 void BingoGame::checkStageVictoryConditions() {
-    if (!floorManager_) return;
+    if (!floorManager_ || stageCompleted_) return;
     
     if (floorManager_->checkVictoryConditions(this)) {
         std::cout << "\n=== STAGE VICTORY CONDITIONS MET! ===" << std::endl;
+        stageCompleted_ = true;  // Mark as completed to prevent duplicate processing
         
         if (completeCurrentStage()) {
             // Auto-advance to next stage after short delay
@@ -698,6 +743,9 @@ void BingoGame::checkStageVictoryConditions() {
                 if (floorManager_->isGameComplete()) {
                     gameState_ = GameState::VICTORY;
                 }
+            } else {
+                // Successfully advanced to next stage, reset the flag
+                stageCompleted_ = false;
             }
         }
     }

@@ -14,6 +14,8 @@ BingoUI::~BingoUI() = default;
 bool BingoUI::initialize() {
     // Initialize UI Manager
     uiManager_ = std::make_unique<UIManager>();
+
+    sdlManager_.setWindowTitle("Enhanced Bingo Game");
     
     // Create UI components
     createUI();
@@ -28,12 +30,19 @@ void BingoUI::createUI() {
     mainContainer_ = std::make_shared<UILayoutContainer>(0, 0, config.getWindowWidth(), config.getWindowHeight(), sdlManager_);
     mainContainer_->setAbsoluteLayout(); // Use absolute positioning for manual control
     
-    // Create UI panels
+    // Create global floor-stage display at the top
+    floorStageLabel_ = std::make_shared<UILabel>(0, 0, config.getWindowWidth(), 60, sdlManager_, "Floor 1-1 (Training Grounds - First Steps)");
+    floorStageLabel_->setTextAlignment(UILabel::TextAlignment::CENTER);
+    floorStageLabel_->setWordWrap(true); // Enable multi-line for long stage names
+    floorStageLabel_->setBackgroundColor({30, 30, 30, 255}); // Dark background
+    mainContainer_->addChild(floorStageLabel_);
+    
+    // Create UI panels (adjusted Y positions to account for top bar)
     createLeftPanel();
     createRightPanel();
     createHistoryPanel();
     
-    // Add all three panels to main container
+    // Add panels to main container
     mainContainer_->addChild(leftPanel_);
     mainContainer_->addChild(rightPanel_);
     mainContainer_->addChild(historyPanel_);
@@ -54,12 +63,12 @@ void BingoUI::createUI() {
 void BingoUI::createLeftPanel() {
     auto& config = GameConfig::getInstance();
     
-    // Create left panel for controls and info (width: 280px)
-    leftPanel_ = std::make_shared<UILayoutContainer>(0, 0, 280, config.getWindowHeight(), sdlManager_);
+    // Create left panel for controls and info (width: 280px, starting below top bar)
+    leftPanel_ = std::make_shared<UILayoutContainer>(0, 60, 280, config.getWindowHeight() - 60, sdlManager_);
     leftPanel_->setVerticalLayout();
     
-    // Create title label
-    titleLabel_ = std::make_shared<UILabel>(0, 0, 270, 40, sdlManager_, "Enhanced Bingo Game");
+    // Create status title label
+    titleLabel_ = std::make_shared<UILabel>(0, 0, 270, 40, sdlManager_, "Status");
     titleLabel_->setTextAlignment(UILabel::TextAlignment::CENTER);
     titleLabel_->setBackgroundColor({50, 50, 150, 255}); // Blue background for visibility
     leftPanel_->addChild(titleLabel_);
@@ -68,7 +77,7 @@ void BingoUI::createLeftPanel() {
     scoreLabel_ = std::make_shared<UILabel>(0, 0, 270, 30, sdlManager_, "Score: 0");
     leftPanel_->addChild(scoreLabel_);
     
-    statusLabel_ = std::make_shared<UILabel>(0, 0, 270, 50, sdlManager_, "Ready to play!");
+    statusLabel_ = std::make_shared<UILabel>(0, 0, 270, 50, sdlManager_, "Status");
     leftPanel_->addChild(statusLabel_);
     
     // Create drawn number display
@@ -131,8 +140,8 @@ void BingoUI::createLeftPanel() {
 void BingoUI::createRightPanel() {
     auto& config = GameConfig::getInstance();
     
-    // Create center panel for game area (enhancer + board)
-    rightPanel_ = std::make_shared<UILayoutContainer>(280, 0, 420, config.getWindowHeight(), sdlManager_);
+    // Create center panel for game area (enhancer + board), starting below top bar
+    rightPanel_ = std::make_shared<UILayoutContainer>(280, 60, 420, config.getWindowHeight() - 60, sdlManager_);
     rightPanel_->setVerticalLayout();
     
     createEnhancerPanel();
@@ -209,8 +218,8 @@ void BingoUI::createEnhancerPanel() {
 void BingoUI::createHistoryPanel() {
     auto& config = GameConfig::getInstance();
     
-    // Create history panel for drawn numbers (rightmost panel)
-    historyPanel_ = std::make_shared<UILayoutContainer>(700, 0, 324, config.getWindowHeight(), sdlManager_);
+    // Create history panel for drawn numbers (rightmost panel), starting below top bar
+    historyPanel_ = std::make_shared<UILayoutContainer>(700, 60, 324, config.getWindowHeight() - 60, sdlManager_);
     historyPanel_->setVerticalLayout();
     
     historyTitleLabel_ = std::make_shared<UILabel>(0, 0, 300, 30, sdlManager_, "Draw History");
@@ -218,7 +227,7 @@ void BingoUI::createHistoryPanel() {
     historyPanel_->addChild(historyTitleLabel_);
     
     // Create container for history numbers (vertical flow for better space usage)
-    historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, config.getWindowHeight() - 50, sdlManager_);
+    historyContainer_ = std::make_shared<UILayoutContainer>(0, 0, 300, config.getWindowHeight() - 110, sdlManager_);
     historyContainer_->setVerticalLayout();
     historyPanel_->addChild(historyContainer_);
 }
@@ -311,9 +320,11 @@ void BingoUI::updateUI() {
     // Update score label
     scoreLabel_->setText("Score: " + std::to_string(game_->getCurrentScore()));
     
-    // Update status label
+    // Update floor-stage label with full display
+    floorStageLabel_->setText(game_->getFloorStageFullDisplay());
+    
+    // Update status label with game status
     std::string status = "Turns: " + std::to_string(game_->getTurnsRemaining()) + 
-                       " | Floor: " + std::to_string(game_->getCurrentFloor()) +
                        " | Health: " + std::to_string(game_->getPlayerHealth());
     statusLabel_->setText(status);
     

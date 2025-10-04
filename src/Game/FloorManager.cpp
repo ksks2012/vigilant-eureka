@@ -1,6 +1,7 @@
 #include "Game/FloorManager.h"
 #include "Game/BingoGame.h"
 #include "Game/BingoBoard.h"
+#include "Game/NumberDrawer.h"
 #include <fstream>
 #include <iostream>
 #include <algorithm>
@@ -393,6 +394,34 @@ void FloorManager::resetAccumulatedBoard() {
     }
     accumulatedMatches_.clear();
     accumulatedScore_ = 0;
+    
+    // Also reset number pool when resetting board
+    resetAccumulatedNumberPool();
+}
+
+void FloorManager::preserveNumberPool(const NumberDrawer* drawer) {
+    if (!drawer || !boardAccumulationEnabled_) return;
+    
+    // Save the drawn numbers history
+    accumulatedDrawnNumbers_ = drawer->getDrawnNumbers();
+    
+    std::cout << "Number pool preserved with " << accumulatedDrawnNumbers_.size() 
+              << " drawn numbers" << std::endl;
+}
+
+void FloorManager::restoreNumberPool(NumberDrawer* drawer) const {
+    if (!drawer || !boardAccumulationEnabled_) return;
+    
+    // Restore the drawn numbers and rebuild available pool
+    drawer->setDrawnNumbers(accumulatedDrawnNumbers_);
+    drawer->rebuildAvailableNumbers();
+    
+    std::cout << "Number pool restored with " << accumulatedDrawnNumbers_.size() 
+              << " previously drawn numbers" << std::endl;
+}
+
+void FloorManager::resetAccumulatedNumberPool() {
+    accumulatedDrawnNumbers_.clear();
     
     std::cout << "Accumulated board state reset" << std::endl;
 }

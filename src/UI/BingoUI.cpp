@@ -99,7 +99,7 @@ void BingoUI::createLeftPanel() {
     leftPanel_->addChild(redrawButton_);
     
     enhancersButton_ = std::make_shared<UIButton>(
-        "View Enhancers", 0, 0, 250, 40, sdlManager_,
+        "View Relics", 0, 0, 250, 40, sdlManager_,
         [this]() { if (onViewEnhancers_) onViewEnhancers_(); }
     );
     leftPanel_->addChild(enhancersButton_);
@@ -201,21 +201,19 @@ void BingoUI::createBoardPanel() {
 }
 
 void BingoUI::createEnhancerPanel() {
-    // Create enhancer panel above the bingo board
+    // Create relic panel above the bingo board
     enhancerPanel_ = std::make_shared<UILayoutContainer>(0, 0, 420, 100, sdlManager_);
     enhancerPanel_->setVerticalLayout();
-    
-    auto enhancerTitle = std::make_shared<UILabel>(0, 0, 400, 25, sdlManager_, "Active Enhancers");
+
+    auto enhancerTitle = std::make_shared<UILabel>(0, 0, 400, 25, sdlManager_, "Active Relics");
     enhancerTitle->setTextAlignment(UILabel::TextAlignment::CENTER);
     enhancerPanel_->addChild(enhancerTitle);
-    
-    // Create container for enhancer blocks (horizontal flow)
+
+    // Create container for relic blocks (horizontal flow)
     enhancerContainer_ = std::make_shared<UILayoutContainer>(0, 0, 400, 70, sdlManager_);
     enhancerContainer_->setHorizontalLayout();
     enhancerPanel_->addChild(enhancerContainer_);
-}
-
-void BingoUI::createHistoryPanel() {
+}void BingoUI::createHistoryPanel() {
     auto& config = GameConfig::getInstance();
     
     // Create history panel for drawn numbers (rightmost panel), starting below top bar
@@ -343,7 +341,7 @@ void BingoUI::updateUI() {
     // Update draw history
     updateDrawHistory();
     
-    // Update enhancer display
+    // Update relic display
     updateEnhancerDisplay();
     
     // Force layout refresh after all UI updates
@@ -512,21 +510,21 @@ void BingoUI::updateTooltip() {
     showingTooltip_ = false;
     tooltipText_ = "";
     
-    // Only show tooltip in enhancer area (above bingo board)
-    // Enhancer panel is at position (280, 25) with size (420, 75) for enhancer container
-    if (mouseX_ >= 280 && mouseX_ <= 700 && mouseY_ >= 25 && mouseY_ <= 100) {
+    // Only show tooltip in relic area (avoid Floor-Stage display at top)
+    // Relic panel is at position (280, 65) with size (420, 75) for relic container
+    if (mouseX_ >= 280 && mouseX_ <= 700 && mouseY_ >= 65 && mouseY_ <= 140) {
         if (game_ && game_->getEnhancerManager()) {
             const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
             
-            // Calculate which enhancer button the mouse is over
+            // Calculate which relic button the mouse is over
             // Updated for compact 80x60 buttons with horizontal layout
             int enhancerStartX = 290; // Start position with padding
-            int enhancerWidth = 80;   // Each enhancer button width (matching button size)
+            int enhancerWidth = 80;   // Each relic button width (matching button size)
             int enhancerSpacing = 5;  // Spacing between buttons
             
             for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
                 int blockX = enhancerStartX + i * (enhancerWidth + enhancerSpacing);
-                int blockY = 35; // Y position of enhancer buttons (adjusted for title)
+                int blockY = 75; // Y position of relic buttons (below Floor-Stage display)
                 
                 if (mouseX_ >= blockX && mouseX_ <= blockX + enhancerWidth &&
                     mouseY_ >= blockY && mouseY_ <= blockY + 60) { // Height matches button height

@@ -38,7 +38,7 @@ void BingoGame::initialize() {
         std::cerr << "Warning: Failed to load floors configuration" << std::endl;
     }
     
-    // Add some starting enhancers
+    // Add some starting relics
     auto goldCoin = enhancerManager_->createEnhancer("GoldCoin");
     auto luckyStar = enhancerManager_->createEnhancer("LuckyStar");
     
@@ -245,9 +245,9 @@ bool BingoGame::addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer) {
     
     bool success = enhancerManager_->addEnhancer(enhancer);
     if (success) {
-        std::cout << "Added enhancer: " << enhancer->getName() << "\n";
+        std::cout << "Added relic: " << enhancer->getName() << "\n";
     } else {
-        std::cout << "Cannot add enhancer - maximum limit reached!\n";
+        std::cout << "Cannot add relic - maximum limit reached!\n";
     }
     
     return success;
@@ -263,7 +263,7 @@ bool BingoGame::removeEnhancer(size_t index) {
 }
 
 void BingoGame::showShop() {
-    std::cout << "\n=== ENHANCER SHOP ===\n";
+    std::cout << "\n=== RELIC SHOP ===\n";
     
     auto shopEnhancers = enhancerManager_->generateShopEnhancers(3);
     
@@ -274,7 +274,7 @@ void BingoGame::showShop() {
                   << " (Cost: " << enhancer->getCost() << ")\n";
     }
     
-    std::cout << "\nCurrent enhancers: " << enhancerManager_->getEnhancerCount() << "/5\n";
+    std::cout << "\nCurrent relics: " << enhancerManager_->getEnhancerCount() << "/5\n";
 }
 
 bool BingoGame::isGameOver() const {

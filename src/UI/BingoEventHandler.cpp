@@ -124,11 +124,11 @@ void BingoEventHandler::onViewEnhancers() {
     if (!game_) return;
     
     // Print enhancers to console for now
-    std::cout << "\n=== ENHANCER SHOP ===\n";
+    std::cout << "\n=== RELIC SHOP ===\n";
     game_->getEnhancerManager()->printEnhancers();
     
     // Only show enhancers, don't add new ones automatically
-    // The user can use the enhancer shop through other game mechanics
+    // The user can use the relic shop through other game mechanics
     std::cout << "View enhancers complete. Use game mechanics to purchase enhancers.\n";
 }
 

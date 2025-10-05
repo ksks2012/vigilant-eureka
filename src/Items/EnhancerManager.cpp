@@ -15,7 +15,7 @@ bool EnhancerManager::addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer) {
     }
     
     enhancers_.push_back(enhancer);
-    std::cout << "Added enhancer: " << enhancer->getName() << "\n";
+    std::cout << "Added relic: " << enhancer->getName() << "\n";
     return true;
 }
 

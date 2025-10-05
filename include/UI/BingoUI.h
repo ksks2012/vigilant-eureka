@@ -25,7 +25,7 @@ private:
     std::shared_ptr<UILayoutContainer> leftPanel_;      // Controls panel
     std::shared_ptr<UILayoutContainer> rightPanel_;     // Game area panel
     std::shared_ptr<UILayoutContainer> boardPanel_;     // Bingo board container
-    std::shared_ptr<UILayoutContainer> enhancerPanel_;  // Enhancer display area
+    std::shared_ptr<UILayoutContainer> enhancerPanel_;  // Relic display area
     std::shared_ptr<UILayoutContainer> historyPanel_;
     std::shared_ptr<UILayoutContainer> historyContainer_;
     std::shared_ptr<UILayoutContainer> enhancerContainer_;

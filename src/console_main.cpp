@@ -51,7 +51,7 @@ void ConsoleBingoApp::showGameState() {
     
     // Show basic stats
     std::cout << "\n=== GAME STATUS ===\n";
-    std::cout << "Health: " << game_->getPlayerHealth() << "/" << game_->getMaxPlayerHealth();
+    std::cout << "Coins: " << game_->getPlayerCoins() << "/" << game_->getMaxPlayerCoins();
     if (game_->getPlayerShield() > 0) {
         std::cout << " (+" << game_->getPlayerShield() << " shield)";
     }

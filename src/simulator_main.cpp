@@ -13,6 +13,9 @@ void printUsage() {
     std::cout << "  -n, --simulations <num>     Number of simulations to run (default: 10000)\n";
     std::cout << "  -t, --turns <num>           Turn limit per game (default: 10)\n";
     std::cout << "  -d, --draws <num>           Maximum draws per simulation (default: 75)\n";
+    std::cout << "  --coins <num>               Initial coins per simulation (default: 100)\n";
+    std::cout << "  --draw-cost <num>           Cost per extra draw (default: 10)\n";
+    std::cout << "  --no-coins                  Disable coin system simulation\n";
     std::cout << "  -c, --config <file>         Load configuration from JSON file\n";
     std::cout << "  -e, --enhancers <types>     Simulate with enhancers (comma-separated)\n";
     std::cout << "  -p, --patterns <types>      Analyze specific patterns (comma-separated)\n";
@@ -324,6 +327,11 @@ int main(int argc, char* argv[]) {
     std::cout << "- Simulations: " << config.numSimulations << "\n";
     std::cout << "- Turn limit: " << config.turnsLimit << "\n";
     std::cout << "- Max draws: " << config.maxDraws << "\n";
+    std::cout << "- Coin system: " << (config.simulateCoins ? "Enabled" : "Disabled") << "\n";
+    if (config.simulateCoins) {
+        std::cout << "  - Initial coins: " << config.initialCoins << "\n";
+        std::cout << "  - Draw cost: " << config.drawCost << "\n";
+    }
     std::cout << "- Enhancers: " << (config.simulateEnhancers ? "Enabled" : "Disabled") << "\n";
     std::cout << "- Patterns to analyze: " << config.patternsToAnalyze.size() << "\n\n";
     

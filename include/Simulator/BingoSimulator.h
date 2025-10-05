@@ -37,6 +37,11 @@ struct SimulationConfig {
     int maxDraws = 75;           // Maximum number draws per simulation
     int turnsLimit = 10;         // Game turns limit (affects strategy)
     
+    // Coin system simulation
+    bool simulateCoins = true;   // Enable coin system simulation
+    int initialCoins = 100;      // Starting coins per simulation
+    int drawCost = 10;           // Cost per draw when out of turns
+    
     // Board generation settings
     bool useRandomBoards = true;
     std::vector<std::vector<int>> fixedBoard; // If not using random boards
@@ -144,6 +149,7 @@ private:
     std::vector<int> scoreBuffer_;
     std::vector<int> drawCountBuffer_;
     std::vector<int> turnBuffer_;
+    std::vector<int> coinsSpentBuffer_;
     
     // Pattern definitions
     std::unordered_map<PatternType, std::vector<std::pair<int, int>>> patterns_;

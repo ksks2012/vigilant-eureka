@@ -49,6 +49,17 @@ bool BingoSimulator::loadConfig(const std::string& configPath) {
             config_.turnsLimit = configJson["turnsLimit"];
         }
         
+        // Parse coin system settings
+        if (configJson.contains("simulateCoins")) {
+            config_.simulateCoins = configJson["simulateCoins"];
+        }
+        if (configJson.contains("initialCoins")) {
+            config_.initialCoins = configJson["initialCoins"];
+        }
+        if (configJson.contains("drawCost")) {
+            config_.drawCost = configJson["drawCost"];
+        }
+        
         // Parse enhancer settings
         if (configJson.contains("enhancers")) {
             config_.simulateEnhancers = configJson["enhancers"].get<bool>();
@@ -88,6 +99,9 @@ bool BingoSimulator::saveConfig(const std::string& configPath) const {
         configJson["numSimulations"] = config_.numSimulations;
         configJson["maxDraws"] = config_.maxDraws;
         configJson["turnsLimit"] = config_.turnsLimit;
+        configJson["simulateCoins"] = config_.simulateCoins;
+        configJson["initialCoins"] = config_.initialCoins;
+        configJson["drawCost"] = config_.drawCost;
         configJson["enhancers"] = config_.simulateEnhancers;
         configJson["enhancerTypes"] = config_.enhancerTypes;
         
@@ -141,6 +155,7 @@ SimulationResult BingoSimulator::runSimulation(const SimulationConfig& config) {
     scoreBuffer_.clear();
     drawCountBuffer_.clear();
     turnBuffer_.clear();
+    coinsSpentBuffer_.clear();
     
     std::cout << "Running " << config.numSimulations << " simulations...\n";
     
@@ -316,6 +331,7 @@ void BingoSimulator::printResults(const SimulationResult& result) const {
     std::cout << "Win rate: " << (result.winRate * 100) << "%\n";
     std::cout << "Average score: " << result.averageScore << "\n";
     std::cout << "Average turns used: " << result.averageTurnsUsed << "\n";
+    std::cout << "Average coins spent: " << result.averageCoinsSpent << "\n";
     std::cout << "Simulation time: " << result.simulationTime << " seconds\n";
     std::cout << "Performance: " << result.simulationsPerSecond << " sims/sec\n";
     
@@ -338,15 +354,38 @@ int BingoSimulator::runSingleSimulation() {
     
     int turnsUsed = 0;
     int totalScore = 0;
+    int coinsSpent = 0;
+    int availableCoins = config_.initialCoins;
     
-    while (turnsUsed < config_.turnsLimit && !numberDrawer_->isEmpty()) {
+    while (!numberDrawer_->isEmpty()) {
+        bool needsCoins = (turnsUsed >= config_.turnsLimit);
+        
+        // Check if turns are exhausted
+        if (needsCoins) {
+            if (config_.simulateCoins) {
+                // Coin system enabled: check if we can afford the draw
+                if (availableCoins < config_.drawCost) {
+                    // Out of coins, simulation ends
+                    break;
+                }
+                // Spend coins for extra draw
+                availableCoins -= config_.drawCost;
+                coinsSpent += config_.drawCost;
+            } else {
+                // Coin system disabled: no extra draws allowed when turns exhausted
+                break;
+            }
+        }
+        
         int drawnNumber = numberDrawer_->drawNumber();
         
         if (simulationBoard_->matchNumber(drawnNumber)) {
             totalScore += 10; // Base score per match
         }
         
-        turnsUsed++;
+        if (!needsCoins) {
+            turnsUsed++;
+        }
         
         // Check for line completions
         auto newLines = simulationBoard_->checkForNewLines();
@@ -360,6 +399,9 @@ int BingoSimulator::runSingleSimulation() {
             break;
         }
     }
+    
+    // Store coins spent for statistics
+    coinsSpentBuffer_.push_back(coinsSpent);
     
     return totalScore;
 }
@@ -378,8 +420,29 @@ int BingoSimulator::runSingleSimulationWithEnhancers() {
     
     int turnsUsed = 0;
     int totalScore = 0;
+    int coinsSpent = 0;
+    int availableCoins = config_.initialCoins;
     
-    while (turnsUsed < config_.turnsLimit && !numberDrawer_->isEmpty()) {
+    while (!numberDrawer_->isEmpty()) {
+        bool needsCoins = (turnsUsed >= config_.turnsLimit);
+        
+        // Check if turns are exhausted
+        if (needsCoins) {
+            if (config_.simulateCoins) {
+                // Coin system enabled: check if we can afford the draw
+                if (availableCoins < config_.drawCost) {
+                    // Out of coins, simulation ends
+                    break;
+                }
+                // Spend coins for extra draw
+                availableCoins -= config_.drawCost;
+                coinsSpent += config_.drawCost;
+            } else {
+                // Coin system disabled: no extra draws allowed when turns exhausted
+                break;
+            }
+        }
+        
         enhancerManager_->processTurnStart();
         
         int drawnNumber = numberDrawer_->drawNumber();
@@ -390,7 +453,9 @@ int BingoSimulator::runSingleSimulationWithEnhancers() {
             totalScore += enhancedScore;
         }
         
-        turnsUsed++;
+        if (!needsCoins) {
+            turnsUsed++;
+        }
         
         // Check for line completions
         auto newLines = simulationBoard_->checkForNewLines();
@@ -410,6 +475,9 @@ int BingoSimulator::runSingleSimulationWithEnhancers() {
         
         enhancerManager_->processTurnEnd();
     }
+    
+    // Store coins spent for statistics
+    coinsSpentBuffer_.push_back(coinsSpent);
     
     return totalScore;
 }
@@ -482,6 +550,11 @@ void BingoSimulator::calculateStatistics(SimulationResult& result) const {
     
     if (!drawCountBuffer_.empty()) {
         result.averageTurnsUsed = calculateMean(drawCountBuffer_);
+    }
+    
+    // Calculate average coins spent
+    if (!coinsSpentBuffer_.empty()) {
+        result.averageCoinsSpent = calculateMean(coinsSpentBuffer_);
     }
     
     // Create score histogram
@@ -569,6 +642,9 @@ void BingoSimulator::setDefaultConfig() {
     config_.numSimulations = 10000;
     config_.maxDraws = 75;
     config_.turnsLimit = 10;
+    config_.simulateCoins = true;
+    config_.initialCoins = 100;
+    config_.drawCost = 10;
     config_.useRandomBoards = true;
     config_.simulateEnhancers = false;
     config_.enableDetailedLogging = false;
@@ -588,6 +664,7 @@ void BingoSimulator::preallocateBuffers(int size) {
     scoreBuffer_.reserve(size);
     drawCountBuffer_.reserve(size);
     turnBuffer_.reserve(size);
+    coinsSpentBuffer_.reserve(size);
 }
 
 double BingoSimulator::benchmarkSimulation(int numSimulations) {

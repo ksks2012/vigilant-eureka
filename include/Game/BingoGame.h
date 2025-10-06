@@ -3,6 +3,7 @@
 #include "BingoBoard.h"
 #include "NumberDrawer.h"
 #include "FloorManager.h"
+#include "TurnManager.h"
 #include "../Items/RelicManager.h"
 #include <memory>
 #include <string>
@@ -35,6 +36,7 @@ private:
     std::unique_ptr<NumberDrawer> numberDrawer_;
     std::unique_ptr<RelicManager> relicManager_;
     std::unique_ptr<FloorManager> floorManager_;
+    std::unique_ptr<TurnManager> turnManager_;
     
     GameState gameState_;
     RoomType currentRoomType_;
@@ -110,6 +112,7 @@ public:
     NumberDrawer* getNumberDrawer() const { return numberDrawer_.get(); }
     RelicManager* getRelicManager() const { return relicManager_.get(); }
     FloorManager* getFloorManager() const { return floorManager_.get(); }
+    TurnManager* getTurnManager() const { return turnManager_.get(); }
     
     int getPlayerCoins() const { return playerCoins_; }
     int getMaxPlayerCoins() const { return maxPlayerCoins_; }

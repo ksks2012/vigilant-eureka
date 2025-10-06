@@ -25,6 +25,7 @@ set(CONSOLE_SOURCES
     src/Game/BingoCell.cpp
     src/Game/NumberDrawer.cpp
     src/Game/FloorManager.cpp
+    src/Game/TurnManager.cpp
     src/Game/ScoreSystem.cpp
     src/Items/ScoreRelic.cpp
     src/Items/RelicManager.cpp
@@ -41,6 +42,7 @@ set(DEMO_SOURCES
     src/Game/BingoCell.cpp
     src/Game/NumberDrawer.cpp
     src/Game/FloorManager.cpp
+    src/Game/TurnManager.cpp
     src/Game/ScoreSystem.cpp
     src/Items/ScoreRelic.cpp
     src/Items/RelicManager.cpp
@@ -64,6 +66,7 @@ set(SIMULATOR_SOURCES
     src/Game/BingoCell.cpp
     src/Game/NumberDrawer.cpp
     src/Game/FloorManager.cpp
+    src/Game/TurnManager.cpp
     src/Game/ScoreSystem.cpp
     src/Items/ScoreRelic.cpp
     src/Items/RelicManager.cpp
@@ -94,6 +97,7 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/Game/BingoCell.cpp
         src/Game/NumberDrawer.cpp
         src/Game/FloorManager.cpp
+        src/Game/TurnManager.cpp
         src/Game/ScoreSystem.cpp
         src/Items/ScoreRelic.cpp
         src/Items/RelicManager.cpp

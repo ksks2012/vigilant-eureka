@@ -10,6 +10,7 @@ BingoGame::BingoGame()
       numberDrawer_(std::make_unique<NumberDrawer>()),
       relicManager_(std::make_unique<RelicManager>()),
       floorManager_(std::make_unique<FloorManager>()),
+      turnManager_(std::make_unique<TurnManager>()),
       gameState_(GameState::MENU),
       currentRoomType_(RoomType::NORMAL_BATTLE),
       playerShield_(0),
@@ -54,11 +55,19 @@ void BingoGame::startNewGame() {
     if (floorManager_->startFloor(1)) {
         std::cout << "=== NEW ENHANCED BINGO GAME STARTED ===\n";
         std::cout << floorManager_->getProgressString() << std::endl;
+        
+        // Start the first turn
+        turnManager_->startTurn(this);
+        
         printGameState();
     } else {
         // Fallback to old system
         startNewRoom(RoomType::NORMAL_BATTLE);
         std::cout << "=== NEW BINGO GAME STARTED ===\n";
+        
+        // Start the first turn
+        turnManager_->startTurn(this);
+        
         printGameState();
     }
 }
@@ -66,6 +75,7 @@ void BingoGame::startNewGame() {
 void BingoGame::reset() {
     playerBoard_->reset();
     numberDrawer_->reset();
+    turnManager_->reset();
     
     // Reset game stats using configuration values
     auto& config = GameConfig::getInstance();
@@ -174,12 +184,20 @@ bool BingoGame::processNumberMatch(int number) {
 }
 
 void BingoGame::nextTurn() {
+    // End current turn through TurnManager
+    turnManager_->endTurn(this);
+    
+    // Update remaining turns
     if (turnsRemaining_ > 0) {
         turnsRemaining_--;
     }
+    
+    // Process relic effects
     relicManager_->processTurnEnd();
     
+    // Start next turn if we have turns remaining
     if (turnsRemaining_ > 0) {
+        turnManager_->startTurn(this);
         std::cout << "Turn ended. " << turnsRemaining_ << " turns remaining.\n";
     } else {
         std::cout << "Turn ended. No free turns left - additional draws will cost " << drawCost_ << " coins.\n";

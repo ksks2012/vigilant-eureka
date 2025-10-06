@@ -121,9 +121,9 @@ bool FloorManager::loadStageData(const nlohmann::json& stageJson, Stage& stage) 
         stage.rewards.scoreBonus = rewardsJson["score_bonus"];
         stage.rewards.healthBonus = rewardsJson["health_bonus"]; // Now represents coin bonus
         
-        stage.rewards.enhancers.clear();
-        for (const auto& enhancer : rewardsJson["enhancers"]) {
-            stage.rewards.enhancers.push_back(enhancer);
+        stage.rewards.relics.clear();
+        for (const auto& relic : rewardsJson["relics"]) {
+            stage.rewards.relics.push_back(relic);
         }
         
         stage.rewards.specialItems.clear();
@@ -447,10 +447,10 @@ void FloorManager::applyStageRewards(BingoGame* game, const StageRewards& reward
         std::cout << "Coin Bonus: +" << rewards.healthBonus << " coins" << std::endl;
     }
     
-    for (const auto& enhancerType : rewards.enhancers) {
-        auto enhancer = game->getEnhancerManager()->createEnhancer(enhancerType);
-        if (enhancer && game->addEnhancer(enhancer)) {
-            std::cout << "Enhancer Reward: " << enhancer->getName() << std::endl;
+    for (const auto& relicType : rewards.relics) {
+        auto relic = game->getRelicManager()->createRelic(relicType);
+        if (relic && game->addRelic(relic)) {
+            std::cout << "Relic Reward: " << relic->getName() << std::endl;
         }
     }
     

@@ -6,12 +6,12 @@
 // Forward declarations
 class BingoGame;
 class BingoBoard;
-class EnhancerManager;
+class RelicManager;
 class NumberDrawer;
 
 /**
  * GameSaveManager handles saving and loading game state to/from JSON files
- * Manages complete game state including player progress, board state, and enhancers
+ * Manages complete game state including player progress, board state, and relics
  */
 class GameSaveManager {
 public:
@@ -35,13 +35,13 @@ private:
     // JSON serialization helpers
     nlohmann::json serializeGameState(const BingoGame* game) const;
     nlohmann::json serializeBoardState(const BingoBoard* board) const;
-    nlohmann::json serializeEnhancers(const EnhancerManager* enhancerManager) const;
+    nlohmann::json serializeRelics(const RelicManager* relicManager) const;
     nlohmann::json serializeNumberDrawer(const NumberDrawer* numberDrawer) const;
     
     // JSON deserialization helpers
     bool deserializeGameState(BingoGame* game, const nlohmann::json& json) const;
     bool deserializeBoardState(BingoBoard* board, const nlohmann::json& json) const;
-    bool deserializeEnhancers(EnhancerManager* enhancerManager, const nlohmann::json& json) const;
+    bool deserializeRelics(RelicManager* relicManager, const nlohmann::json& json) const;
     bool deserializeNumberDrawer(NumberDrawer* numberDrawer, const nlohmann::json& json) const;
     
     // Validation helpers

@@ -66,8 +66,8 @@ void ConsoleBingoApp::showMenu() {
     std::cout << "=== ACTIONS ===\n";
     std::cout << "1. Draw Number\n";
     std::cout << "2. Use Redraw (charges: " << game_->getRedrawCharges() << ")\n";
-    std::cout << "3. View Enhancers\n";
-    std::cout << "4. Shop (Add Enhancers)\n";
+    std::cout << "3. View Relics\n";
+    std::cout << "4. Shop (Add Relics)\n";
     std::cout << "5. Show Help\n";
     std::cout << "6. Show Stats\n";
     std::cout << "0. Quit\n";
@@ -120,7 +120,7 @@ void ConsoleBingoApp::processInput() {
         
         case 3: {
             std::cout << "\n";
-            game_->getEnhancerManager()->printEnhancers();
+            game_->getRelicManager()->printRelics();
             std::cout << "Press Enter to continue...";
             std::cin.ignore();
             std::cin.get();
@@ -168,11 +168,11 @@ void ConsoleBingoApp::processInput() {
 void ConsoleBingoApp::showEnhancerManagement() {
     while (true) {
         std::cout << "\n=== ENHANCER SHOP ===\n";
-        game_->getEnhancerManager()->printEnhancers();
+        game_->getRelicManager()->printRelics();
         
-        std::cout << "\n1. Buy Random Enhancer (simulate shop)\n";
-        std::cout << "2. Remove Enhancer\n";
-        std::cout << "3. View Enhancer Details\n";
+        std::cout << "\n1. Buy Random Relic (simulate shop)\n";
+        std::cout << "2. Remove Relic\n";
+        std::cout << "3. View Relic Details\n";
         std::cout << "0. Back to main menu\n";
         std::cout << "Choice: ";
         
@@ -183,21 +183,21 @@ void ConsoleBingoApp::showEnhancerManagement() {
         
         switch (choice) {
             case 1: {
-                if (game_->getEnhancerManager()->canAddEnhancer()) {
-                    // Generate a random enhancer for demonstration
-                    auto shopEnhancers = game_->getEnhancerManager()->generateShopEnhancers(1);
+                if (game_->getRelicManager()->canAddRelic()) {
+                    // Generate a random relic for demonstration
+                    auto shopEnhancers = game_->getRelicManager()->generateShopRelics(1);
                     if (!shopEnhancers.empty()) {
-                        bool success = game_->addEnhancer(shopEnhancers[0]);
+                        bool success = game_->addRelic(shopEnhancers[0]);
                         if (success) {
-                            std::cout << "Enhancer purchased!\n";
+                            std::cout << "Relic purchased!\n";
                         } else {
-                            std::cout << "Failed to add enhancer!\n";
+                            std::cout << "Failed to add relic!\n";
                         }
                     } else {
-                        std::cout << "No enhancers generated!\n";
+                        std::cout << "No relics generated!\n";
                     }
                 } else {
-                    std::cout << "Maximum enhancers reached (5/5)!\n";
+                    std::cout << "Maximum relics reached (5/5)!\n";
                 }
                 
                 std::cout << "Press Enter to continue...";
@@ -207,23 +207,23 @@ void ConsoleBingoApp::showEnhancerManagement() {
             }
             
             case 2: {
-                if (game_->getEnhancerManager()->getEnhancerCount() == 0) {
-                    std::cout << "No enhancers to remove!\n";
+                if (game_->getRelicManager()->getRelicCount() == 0) {
+                    std::cout << "No relics to remove!\n";
                 } else {
-                    std::cout << "Enter enhancer number to remove (1-" 
-                              << game_->getEnhancerManager()->getEnhancerCount() << "): ";
+                    std::cout << "Enter relic number to remove (1-" 
+                              << game_->getRelicManager()->getRelicCount() << "): ";
                     size_t index;
                     std::cin >> index;
                     
-                    if (index >= 1 && index <= game_->getEnhancerManager()->getEnhancerCount()) {
-                        bool success = game_->removeEnhancer(index - 1);
+                    if (index >= 1 && index <= game_->getRelicManager()->getRelicCount()) {
+                        bool success = game_->removeRelic(index - 1);
                         if (success) {
-                            std::cout << "Enhancer removed successfully!\n";
+                            std::cout << "Relic removed successfully!\n";
                         } else {
-                            std::cout << "Failed to remove enhancer!\n";
+                            std::cout << "Failed to remove relic!\n";
                         }
                     } else {
-                        std::cout << "Invalid enhancer number!\n";
+                        std::cout << "Invalid relic number!\n";
                     }
                 }
                 
@@ -234,19 +234,19 @@ void ConsoleBingoApp::showEnhancerManagement() {
             }
             
             case 3: {
-                const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
-                if (enhancers.empty()) {
-                    std::cout << "No enhancers to view!\n";
+                const auto& relics = game_->getRelicManager()->getRelics();
+                if (relics.empty()) {
+                    std::cout << "No relics to view!\n";
                 } else {
-                    for (size_t i = 0; i < enhancers.size(); ++i) {
-                        const auto& enhancer = enhancers[i];
-                        std::cout << "\n=== ENHANCER " << (i + 1) << " ===\n";
-                        std::cout << "Name: " << enhancer->getName() << "\n";
-                        std::cout << "Description: " << enhancer->getDescription() << "\n";
-                        std::cout << "Effect: " << enhancer->getEffectDescription() << "\n";
-                        std::cout << "Type: " << static_cast<int>(enhancer->getType()) << "\n";
-                        std::cout << "Rarity: " << static_cast<int>(enhancer->getRarity()) << "\n";
-                        std::cout << "Cost: " << enhancer->getCost() << "\n";
+                    for (size_t i = 0; i < relics.size(); ++i) {
+                        const auto& relic = relics[i];
+                        std::cout << "\n=== RELIC " << (i + 1) << " ===\n";
+                        std::cout << "Name: " << relic->getName() << "\n";
+                        std::cout << "Description: " << relic->getDescription() << "\n";
+                        std::cout << "Effect: " << relic->getEffectDescription() << "\n";
+                        std::cout << "Type: " << static_cast<int>(relic->getType()) << "\n";
+                        std::cout << "Rarity: " << static_cast<int>(relic->getRarity()) << "\n";
+                        std::cout << "Cost: " << relic->getCost() << "\n";
                     }
                 }
                 
@@ -269,24 +269,24 @@ void ConsoleBingoApp::showHelp() {
     std::cout << "Game Mechanics:\n";
     std::cout << "- Draw numbers to match cells on your board\n";
     std::cout << "- Complete rows, columns, or diagonals for bonus multipliers\n";
-    std::cout << "- Collect enhancers to boost your scoring power\n";
+    std::cout << "- Collect relics to boost your scoring power\n";
     std::cout << "- Progress through multiple rooms and floors\n\n";
     std::cout << "Scoring:\n";
-    std::cout << "- Base cell match: 10 points (enhanced by enhancers)\n";
+    std::cout << "- Base cell match: 10 points (enhanced by relics)\n";
     std::cout << "- Line completions get multiplier and bonus boosts\n";
     std::cout << "- Full bingo grants massive bonus points\n\n";
-    std::cout << "Enhancers (Max 5):\n";
+    std::cout << "Relics (Max 5):\n";
     std::cout << "- Score Boost: Increase points from matched cells\n";
     std::cout << "- Multipliers: Boost line completion multipliers\n";
     std::cout << "- Line Assist: Help complete lines faster\n";
     std::cout << "- Special: Unique effects like wild cards\n\n";
-    std::cout << "Example Enhancers:\n";
+    std::cout << "Example Relics:\n";
     std::cout << "- Gold Coin: +20 points per matched cell\n";
     std::cout << "- Multiplier Mirror: +0.5x line multiplier\n";
     std::cout << "- Wild Card: Match any number for 10-30 points\n";
     std::cout << "- Line Gem: Randomly fills empty cells\n\n";
     std::cout << "Tips:\n";
-    std::cout << "- Collect enhancers that synergize well together\n";
+    std::cout << "- Collect relics that synergize well together\n";
     std::cout << "- Save redraw charges for important moments\n";
     std::cout << "- Focus on completing multiple lines for maximum score\n";
     std::cout << "======================\n\n";

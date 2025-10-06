@@ -25,10 +25,10 @@ private:
     std::shared_ptr<UILayoutContainer> leftPanel_;      // Controls panel
     std::shared_ptr<UILayoutContainer> rightPanel_;     // Game area panel
     std::shared_ptr<UILayoutContainer> boardPanel_;     // Bingo board container
-    std::shared_ptr<UILayoutContainer> enhancerPanel_;  // Relic display area
+    std::shared_ptr<UILayoutContainer> relicPanel_;  // Relic display area
     std::shared_ptr<UILayoutContainer> historyPanel_;
     std::shared_ptr<UILayoutContainer> historyContainer_;
-    std::shared_ptr<UILayoutContainer> enhancerContainer_;
+    std::shared_ptr<UILayoutContainer> relicContainer_;
     
     // UI Labels
     std::shared_ptr<UILabel> titleLabel_;
@@ -42,7 +42,7 @@ private:
     // UI Buttons
     std::shared_ptr<UIButton> drawButton_;
     std::shared_ptr<UIButton> redrawButton_;
-    std::shared_ptr<UIButton> enhancersButton_;
+    std::shared_ptr<UIButton> relicsButton_;
     std::shared_ptr<UIButton> numberPoolButton_;    // New button for number pool status
     std::shared_ptr<UIButton> saveButton_;
     std::shared_ptr<UIButton> loadButton_;
@@ -57,7 +57,7 @@ private:
     
     // Dynamic UI elements
     std::vector<std::shared_ptr<UILabel>> historyLabels_;
-    std::vector<std::shared_ptr<UIButton>> enhancerButtons_;
+    std::vector<std::shared_ptr<UIButton>> relicButtons_;
     
     // History tracking for performance optimization
     size_t lastDrawnCount_;
@@ -75,13 +75,13 @@ public:
     // Callback function types
     using DrawNumberCallback = std::function<void()>;
     using UseRedrawCallback = std::function<void()>;
-    using ViewEnhancersCallback = std::function<void()>;
+    using ViewRelicsCallback = std::function<void()>;
     using ViewNumberPoolCallback = std::function<void()>;     // New callback type
     using SaveGameCallback = std::function<void()>;
     using LoadGameCallback = std::function<void()>;
     using QuitCallback = std::function<void()>;
     using BoardCellCallback = std::function<void(int, int)>;
-    using EnhancerClickCallback = std::function<void(int)>;
+    using RelicClickCallback = std::function<void(int)>;
 
     BingoUI(SDLManager& sdlManager, std::shared_ptr<BingoGame> game);
     ~BingoUI();
@@ -98,7 +98,7 @@ public:
     void updateUI();
     void updateBoardDisplay();
     void updateDrawHistory();
-    void updateEnhancerDisplay();
+    void updateRelicDisplay();
     void updateTooltip();
     
     // History management helpers
@@ -117,13 +117,13 @@ public:
     // Callback setters
     void setDrawNumberCallback(DrawNumberCallback callback);
     void setUseRedrawCallback(UseRedrawCallback callback);
-    void setViewEnhancersCallback(ViewEnhancersCallback callback);
+    void setViewRelicsCallback(ViewRelicsCallback callback);
     void setViewNumberPoolCallback(ViewNumberPoolCallback callback);  // New callback setter
     void setSaveGameCallback(SaveGameCallback callback);
     void setLoadGameCallback(LoadGameCallback callback);
     void setQuitCallback(QuitCallback callback);
     void setBoardCellCallback(BoardCellCallback callback);
-    void setEnhancerClickCallback(EnhancerClickCallback callback);
+    void setRelicClickCallback(RelicClickCallback callback);
     
     // Getters
     UIManager* getUIManager() const { return uiManager_.get(); }
@@ -142,7 +142,7 @@ private:
     void createLeftPanel();
     void createRightPanel();
     void createBoardPanel();
-    void createEnhancerPanel();
+    void createRelicPanel();
     void createHistoryPanel();
     
     // Board management
@@ -152,11 +152,11 @@ private:
     // Callbacks (will be set from outside)
     DrawNumberCallback onDrawNumber_;
     UseRedrawCallback onUseRedraw_;
-    ViewEnhancersCallback onViewEnhancers_;
+    ViewRelicsCallback onViewRelics_;
     ViewNumberPoolCallback onViewNumberPool_;    // New callback member
     SaveGameCallback onSaveGame_;
     LoadGameCallback onLoadGame_;
     QuitCallback onQuit_;
     BoardCellCallback onBoardCellClick_;
-    EnhancerClickCallback onEnhancerClick_;
+    RelicClickCallback onRelicClick_;
 };

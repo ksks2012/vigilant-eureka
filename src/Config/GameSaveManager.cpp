@@ -3,8 +3,8 @@
 #include "Game/BingoBoard.h"
 #include "Game/BingoCell.h"
 #include "Game/NumberDrawer.h"
-#include "Items/EnhancerManager.h"
-#include "Items/SimpleEnhancers.h"
+#include "Items/RelicManager.h"
+#include "Items/SimpleRelics.h"
 #include <fstream>
 #include <filesystem>
 #include <ctime>
@@ -168,8 +168,8 @@ json GameSaveManager::serializeGameState(const BingoGame* game) const {
     // Board state
     gameJson["board"] = serializeBoardState(game->getPlayerBoard());
     
-    // Enhancers
-    gameJson["enhancers"] = serializeEnhancers(game->getEnhancerManager());
+    // Relics
+    gameJson["relics"] = serializeRelics(game->getRelicManager());
     
     // Number drawing history
     gameJson["number_drawer"] = serializeNumberDrawer(game->getNumberDrawer());
@@ -207,30 +207,29 @@ json GameSaveManager::serializeBoardState(const BingoBoard* board) const {
     return boardJson;
 }
 
-json GameSaveManager::serializeEnhancers(const EnhancerManager* enhancerManager) const {
-    json enhancersJson = json::array();
+json GameSaveManager::serializeRelics(const RelicManager* relicManager) const {
+    json relicsJson = json::array();
     
-    if (!enhancerManager) {
-        return enhancersJson;
+    if (!relicManager) {
+        return relicsJson;
     }
     
-    const auto& enhancers = enhancerManager->getEnhancers();
-    for (const auto& enhancer : enhancers) {
-        if (enhancer) {
+    const auto& relics = relicManager->getRelics();
+    for (const auto& relic : relics) {
+        if (relic) {
             // Map display name to factory type
-            std::string factoryType = mapNameToFactoryType(enhancer->getName());
+            std::string factoryType = mapNameToFactoryType(relic->getName());
             
-            json enhancerJson = {
-                {"name", enhancer->getName()},
-                {"description", enhancer->getDescription()},
-                {"type", factoryType}, // Use factory type for recreation
-                {"cost", enhancer->getCost()}
-            };
-            enhancersJson.push_back(enhancerJson);
+            json relicJson;
+            relicJson["name"] = relic->getName();
+            relicJson["description"] = relic->getDescription();
+            relicJson["type"] = factoryType; // Use factory type for recreation
+            relicJson["cost"] = relic->getCost();
+            relicsJson.push_back(relicJson);
         }
     }
     
-    return enhancersJson;
+    return relicsJson;
 }
 
 json GameSaveManager::serializeNumberDrawer(const NumberDrawer* numberDrawer) const {
@@ -315,9 +314,9 @@ bool GameSaveManager::deserializeGameState(BingoGame* game, const json& gameJson
             }
         }
         
-        // Restore enhancers
-        if (gameJson.contains("enhancers")) {
-            if (!deserializeEnhancers(game->getEnhancerManager(), gameJson["enhancers"])) {
+        // Restore relics
+        if (gameJson.contains("relics")) {
+            if (!deserializeRelics(game->getRelicManager(), gameJson["relics"])) {
                 return false;
             }
         }
@@ -373,22 +372,22 @@ bool GameSaveManager::deserializeBoardState(BingoBoard* board, const json& board
     }
 }
 
-bool GameSaveManager::deserializeEnhancers(EnhancerManager* enhancerManager, const json& enhancersJson) const {
+bool GameSaveManager::deserializeRelics(RelicManager* relicManager, const json& relicsJson) const {
     try {
-        if (!enhancerManager) {
+        if (!relicManager) {
             return false;
         }
         
-        // Clear existing enhancers
-        enhancerManager->clearEnhancers();
+        // Clear existing relics
+        relicManager->clearRelics();
         
-        // Restore enhancers
-        for (const auto& enhancerJson : enhancersJson) {
-            if (enhancerJson.contains("type")) {
-                std::string type = enhancerJson["type"];
-                auto enhancer = enhancerManager->createEnhancer(type);
-                if (enhancer) {
-                    enhancerManager->addEnhancer(enhancer);
+        // Restore relics
+        for (const auto& relicJson : relicsJson) {
+            if (relicJson.contains("type")) {
+                std::string type = relicJson["type"];
+                auto relic = relicManager->createRelic(type);
+                if (relic) {
+                    relicManager->addRelic(relic);
                 }
             }
         }
@@ -396,7 +395,7 @@ bool GameSaveManager::deserializeEnhancers(EnhancerManager* enhancerManager, con
         return true;
         
     } catch (const std::exception& e) {
-        std::cerr << "Error deserializing enhancers: " << e.what() << std::endl;
+        std::cerr << "Error deserializing relics: " << e.what() << std::endl;
         return false;
     }
 }
@@ -408,7 +407,7 @@ bool GameSaveManager::validateSaveData(const json& saveData) const {
     }
     
     if (!saveData.contains("game_state") || !saveData.contains("player") || 
-        !saveData.contains("board") || !saveData.contains("enhancers")) {
+        !saveData.contains("board") || !saveData.contains("relics")) {
         return false;
     }
     

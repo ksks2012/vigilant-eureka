@@ -23,13 +23,13 @@ public:
     // Game actions (called by UI callbacks)
     void onDrawNumber();
     void onUseRedraw();
-    void onViewEnhancers();
+    void onViewRelics();
     void onViewNumberPool();    // New method for number pool status
     void onSaveGame();
     void onLoadGame();
     void onQuitGame();
     void onBoardCellClick(int row, int col);
-    void onEnhancerClick(int index);
+    void onRelicClick(int index);
     
     // Utility
     void showHelp();

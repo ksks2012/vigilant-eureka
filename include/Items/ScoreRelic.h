@@ -3,14 +3,14 @@
 #include <string>
 #include <memory>
 
-enum class EnhancerType {
+enum class RelicType {
     SCORE_BOOST,    // Score boosting effects
     MULTIPLIER,     // Multiplier effects  
     LINE_ASSIST,    // Help with line completion
     SPECIAL         // Special mechanics
 };
 
-enum class EnhancerRarity {
+enum class RelicRarity {
     COMMON,
     RARE,
     EPIC
@@ -18,27 +18,27 @@ enum class EnhancerRarity {
 
 class BingoBoard; // Forward declaration
 
-// Simplified enhancer system (like Balatro jokers)
-class ScoreEnhancer {
+// Simplified relic system (like Balatro jokers)
+class ScoreRelic {
 protected:
     std::string name_;
     std::string description_;
-    EnhancerType type_;
-    EnhancerRarity rarity_;
+    RelicType type_;
+    RelicRarity rarity_;
     int cost_;
     bool isActive_;
 
 public:
-    ScoreEnhancer(const std::string& name, const std::string& description,
-                  EnhancerType type, EnhancerRarity rarity, int cost = 100);
+    ScoreRelic(const std::string& name, const std::string& description,
+               RelicType type, RelicRarity rarity, int cost = 100);
     
-    virtual ~ScoreEnhancer() = default;
+    virtual ~ScoreRelic() = default;
     
     // Getters
     const std::string& getName() const { return name_; }
     const std::string& getDescription() const { return description_; }
-    EnhancerType getType() const { return type_; }
-    EnhancerRarity getRarity() const { return rarity_; }
+    RelicType getType() const { return type_; }
+    RelicRarity getRarity() const { return rarity_; }
     int getCost() const { return cost_; }
     bool isActive() const { return isActive_; }
     
@@ -52,10 +52,10 @@ public:
     // Utility
     virtual std::string getEffectDescription() const = 0;
     std::string getRarityString() const;
-    virtual std::shared_ptr<ScoreEnhancer> clone() const = 0;
+    virtual std::shared_ptr<ScoreRelic> clone() const = 0;
     
     void setActive(bool active) { isActive_ = active; }
 };
 
 // Factory function
-std::shared_ptr<ScoreEnhancer> createEnhancer(const std::string& enhancerName);
+std::shared_ptr<ScoreRelic> createRelic(const std::string& relicName);

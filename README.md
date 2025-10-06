@@ -4,7 +4,7 @@ A comprehensive C++ Bingo game built with SDL2 and a custom UI framework, featur
 
 ## 🎮 Game Overview
 
-Enhanced Bingo combines traditional Bingo gameplay with RPG-inspired progression mechanics, including multi-floor challenges, coin economy, shield system, and strategic enhancer management. Players advance through floors and stages while managing resources and completing various victory conditions.
+Enhanced Bingo combines traditional Bingo gameplay with RPG-inspired progression mechanics, including multi-floor challenges, coin economy, shield system, and strategic relic management. Players advance through floors and stages while managing resources and completing various victory conditions.
 
 ## ✨ Features
 
@@ -39,13 +39,13 @@ Enhanced Bingo combines traditional Bingo gameplay with RPG-inspired progression
   - Purple: Matched + Selected cells
 - **Multi-panel Layout**: Organized information display and game controls
 
-### Enhancement System
-- **Score Enhancers**: Collectible power-ups that modify scoring mechanics
+### Relic System
+- **Score Relics**: Collectible power-ups that modify scoring mechanics
   - **Gold Coin**: Adds bonus points to matches
   - **Lucky Star**: Provides additional score multipliers
-  - **Dynamic Collection**: Enhancers gained through stage rewards
-- **Enhancer Management**: Add, remove, and view active enhancers
-- **Stacking Effects**: Multiple enhancers can work simultaneously
+  - **Dynamic Collection**: Relics gained through stage rewards
+- **Relic Management**: Add, remove, and view active relics
+- **Stacking Effects**: Multiple relics can work simultaneously
 
 ### Configuration System
 - **JSON-based Configuration**: Centralized game settings and balance
@@ -71,8 +71,8 @@ The game follows a clean, modular architecture with separated concerns:
 - **`FloorManager`**: Multi-floor progression and stage management
 
 ### Resource Management
-- **`EnhancerManager`**: Power-up collection and effect application
-- **`ScoreEnhancer`**: Base class for enhancement items with specialized implementations
+- **`RelicManager`**: Power-up collection and effect application
+- **`ScoreRelic`**: Base class for relic items with specialized implementations
 - **`ScoreSystem`**: Point calculation and bonus application
 
 ### Configuration Systems
@@ -169,14 +169,14 @@ make BingoSimulator # Simulation version
 
 ### Scoring Mechanics
 - **Base Points**: Configurable points per matched cell
-- **Enhancer Bonuses**: Additional points from active power-ups
-- **Multiplier Effects**: Stacking bonuses from multiple enhancers
+- **Relic Bonuses**: Additional points from active power-ups
+- **Multiplier Effects**: Stacking bonuses from multiple relics
 - **Pattern Bonuses**: Special rewards for completing specific patterns
 
 ### Stage Rewards
 - **Score Bonuses**: Additional points for stage completion
 - **Coin Rewards**: Resource bonuses for successful progression
-- **Enhancer Collection**: New power-ups as stage rewards
+- **Relic Collection**: New power-ups as stage rewards
 - **Special Items**: Unique rewards for challenging stages
 
 ### Save System
@@ -210,7 +210,7 @@ make BingoSimulator # Simulation version
 - Display settings (window size, FPS, colors)
 - Gameplay balance (coins, turns, scoring)
 - BINGO number ranges per column
-- Enhancer settings and bonuses
+- Relic settings and bonuses
 
 ### Floor Configuration (`config/floors_config.json`)
 - Floor and stage definitions

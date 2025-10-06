@@ -26,9 +26,9 @@ set(CONSOLE_SOURCES
     src/Game/NumberDrawer.cpp
     src/Game/FloorManager.cpp
     src/Game/ScoreSystem.cpp
-    src/Items/ScoreEnhancer.cpp
-    src/Items/EnhancerManager.cpp
-    src/Items/SimpleEnhancers.cpp
+    src/Items/ScoreRelic.cpp
+    src/Items/RelicManager.cpp
+    src/Items/SimpleRelics.cpp
     src/Config/GameConfig.cpp
     src/Config/GameSaveManager.cpp
 )
@@ -42,9 +42,9 @@ set(DEMO_SOURCES
     src/Game/NumberDrawer.cpp
     src/Game/FloorManager.cpp
     src/Game/ScoreSystem.cpp
-    src/Items/ScoreEnhancer.cpp
-    src/Items/EnhancerManager.cpp
-    src/Items/SimpleEnhancers.cpp
+    src/Items/ScoreRelic.cpp
+    src/Items/RelicManager.cpp
+    src/Items/SimpleRelics.cpp
     src/Config/GameConfig.cpp
     src/Config/GameSaveManager.cpp
 )
@@ -65,9 +65,9 @@ set(SIMULATOR_SOURCES
     src/Game/NumberDrawer.cpp
     src/Game/FloorManager.cpp
     src/Game/ScoreSystem.cpp
-    src/Items/ScoreEnhancer.cpp
-    src/Items/EnhancerManager.cpp
-    src/Items/SimpleEnhancers.cpp
+    src/Items/ScoreRelic.cpp
+    src/Items/RelicManager.cpp
+    src/Items/SimpleRelics.cpp
     src/Config/GameConfig.cpp
     src/Config/GameSaveManager.cpp
 )
@@ -95,9 +95,9 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
         src/Game/NumberDrawer.cpp
         src/Game/FloorManager.cpp
         src/Game/ScoreSystem.cpp
-        src/Items/ScoreEnhancer.cpp
-        src/Items/EnhancerManager.cpp
-        src/Items/SimpleEnhancers.cpp
+        src/Items/ScoreRelic.cpp
+        src/Items/RelicManager.cpp
+        src/Items/SimpleRelics.cpp
         src/UI/BingoUI.cpp
         src/UI/BingoEventHandler.cpp
         src/Config/GameConfig.cpp

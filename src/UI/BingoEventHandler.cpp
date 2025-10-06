@@ -12,13 +12,13 @@ void BingoEventHandler::setupUICallbacks() {
     
     ui_->setDrawNumberCallback([this]() { onDrawNumber(); });
     ui_->setUseRedrawCallback([this]() { onUseRedraw(); });
-    ui_->setViewEnhancersCallback([this]() { onViewEnhancers(); });
+    ui_->setViewRelicsCallback([this]() { onViewRelics(); });
     ui_->setViewNumberPoolCallback([this]() { onViewNumberPool(); });  // New callback
     ui_->setSaveGameCallback([this]() { onSaveGame(); });
     ui_->setLoadGameCallback([this]() { onLoadGame(); });
     ui_->setQuitCallback([this]() { onQuitGame(); });
     ui_->setBoardCellCallback([this](int row, int col) { onBoardCellClick(row, col); });
-    ui_->setEnhancerClickCallback([this](int index) { onEnhancerClick(index); });
+    ui_->setRelicClickCallback([this](int index) { onRelicClick(index); });
 }
 
 void BingoEventHandler::handleEvents() {
@@ -120,16 +120,16 @@ void BingoEventHandler::onUseRedraw() {
     }
 }
 
-void BingoEventHandler::onViewEnhancers() {
+void BingoEventHandler::onViewRelics() {
     if (!game_) return;
     
-    // Print enhancers to console for now
+    // Print relics to console for now
     std::cout << "\n=== RELIC SHOP ===\n";
-    game_->getEnhancerManager()->printEnhancers();
+    game_->getRelicManager()->printRelics();
     
-    // Only show enhancers, don't add new ones automatically
+    // Only show relics, don't add new ones automatically
     // The user can use the relic shop through other game mechanics
-    std::cout << "View enhancers complete. Use game mechanics to purchase enhancers.\n";
+    std::cout << "View relics complete. Use game mechanics to purchase relics.\n";
 }
 
 void BingoEventHandler::onViewNumberPool() {
@@ -217,14 +217,14 @@ void BingoEventHandler::onBoardCellClick(int row, int col) {
     std::cout << "==================\n";
 }
 
-void BingoEventHandler::onEnhancerClick(int index) {
-    if (!game_ || !game_->getEnhancerManager()) return;
+void BingoEventHandler::onRelicClick(int index) {
+    if (!game_ || !game_->getRelicManager()) return;
     
-    const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
-    if (index >= 0 && index < static_cast<int>(enhancers.size())) {
+    const auto& relics = game_->getRelicManager()->getRelics();
+    if (index >= 0 && index < static_cast<int>(relics.size())) {
         std::cout << "\n=== ENHANCER INFO ===\n";
-        std::cout << "Name: " << enhancers[index]->getName() << "\n";
-        std::cout << "Description: " << enhancers[index]->getDescription() << "\n";
+        std::cout << "Name: " << relics[index]->getName() << "\n";
+        std::cout << "Description: " << relics[index]->getDescription() << "\n";
         std::cout << "===================\n";
     }
 }
@@ -266,7 +266,7 @@ void BingoEventHandler::showHelp() {
     std::cout << "Controls:\n";
     std::cout << "- Click 'Draw Number' to draw a new number\n";
     std::cout << "- Click 'Use Redraw' to redraw (if available)\n";
-    std::cout << "- Click 'View Enhancers' to see active enhancers\n";
+    std::cout << "- Click 'View Relics' to see active relics\n";
     std::cout << "- Click any board cell to see its information\n";
     std::cout << "- Press Ctrl+Q to quit\n";
     std::cout << "- Press R to restart (when game over)\n";

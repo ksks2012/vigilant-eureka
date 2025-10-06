@@ -3,7 +3,7 @@
 #include "BingoBoard.h"
 #include "NumberDrawer.h"
 #include "FloorManager.h"
-#include "../Items/EnhancerManager.h"
+#include "../Items/RelicManager.h"
 #include <memory>
 #include <string>
 
@@ -33,7 +33,7 @@ class BingoGame {
 private:
     std::unique_ptr<BingoBoard> playerBoard_;
     std::unique_ptr<NumberDrawer> numberDrawer_;
-    std::unique_ptr<EnhancerManager> enhancerManager_;
+    std::unique_ptr<RelicManager> relicManager_;
     std::unique_ptr<FloorManager> floorManager_;
     
     GameState gameState_;
@@ -95,8 +95,8 @@ public:
     
     // Player actions
     bool useRedraw();
-    bool addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer);
-    bool removeEnhancer(size_t index);
+    bool addRelic(std::shared_ptr<ScoreRelic> relic);
+    bool removeRelic(size_t index);
     void showShop();
     
     // Game state
@@ -108,7 +108,7 @@ public:
     // Getters
     BingoBoard* getPlayerBoard() const { return playerBoard_.get(); }
     NumberDrawer* getNumberDrawer() const { return numberDrawer_.get(); }
-    EnhancerManager* getEnhancerManager() const { return enhancerManager_.get(); }
+    RelicManager* getRelicManager() const { return relicManager_.get(); }
     FloorManager* getFloorManager() const { return floorManager_.get(); }
     
     int getPlayerCoins() const { return playerCoins_; }

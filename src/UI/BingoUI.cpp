@@ -98,11 +98,11 @@ void BingoUI::createLeftPanel() {
     );
     leftPanel_->addChild(redrawButton_);
     
-    enhancersButton_ = std::make_shared<UIButton>(
+    relicsButton_ = std::make_shared<UIButton>(
         "View Relics", 0, 0, 250, 40, sdlManager_,
-        [this]() { if (onViewEnhancers_) onViewEnhancers_(); }
+        [this]() { if (onViewRelics_) onViewRelics_(); }
     );
-    leftPanel_->addChild(enhancersButton_);
+    leftPanel_->addChild(relicsButton_);
     
     // Number Pool Status button
     numberPoolButton_ = std::make_shared<UIButton>(
@@ -140,14 +140,14 @@ void BingoUI::createLeftPanel() {
 void BingoUI::createRightPanel() {
     auto& config = GameConfig::getInstance();
     
-    // Create center panel for game area (enhancer + board), starting below top bar
+    // Create center panel for game area (relic + board), starting below top bar
     rightPanel_ = std::make_shared<UILayoutContainer>(280, 60, 420, config.getWindowHeight() - 60, sdlManager_);
     rightPanel_->setVerticalLayout();
     
-    createEnhancerPanel();
+    createRelicPanel();
     createBoardPanel();
     
-    rightPanel_->addChild(enhancerPanel_);
+    rightPanel_->addChild(relicPanel_);
     rightPanel_->addChild(boardPanel_);
 }
 
@@ -200,19 +200,19 @@ void BingoUI::createBoardPanel() {
     }
 }
 
-void BingoUI::createEnhancerPanel() {
+void BingoUI::createRelicPanel() {
     // Create relic panel above the bingo board
-    enhancerPanel_ = std::make_shared<UILayoutContainer>(0, 0, 420, 100, sdlManager_);
-    enhancerPanel_->setVerticalLayout();
+    relicPanel_ = std::make_shared<UILayoutContainer>(0, 0, 420, 100, sdlManager_);
+    relicPanel_->setVerticalLayout();
 
-    auto enhancerTitle = std::make_shared<UILabel>(0, 0, 400, 25, sdlManager_, "Active Relics");
-    enhancerTitle->setTextAlignment(UILabel::TextAlignment::CENTER);
-    enhancerPanel_->addChild(enhancerTitle);
+    auto relicTitle = std::make_shared<UILabel>(0, 0, 400, 25, sdlManager_, "Active Relics");
+    relicTitle->setTextAlignment(UILabel::TextAlignment::CENTER);
+    relicPanel_->addChild(relicTitle);
 
     // Create container for relic blocks (horizontal flow)
-    enhancerContainer_ = std::make_shared<UILayoutContainer>(0, 0, 400, 70, sdlManager_);
-    enhancerContainer_->setHorizontalLayout();
-    enhancerPanel_->addChild(enhancerContainer_);
+    relicContainer_ = std::make_shared<UILayoutContainer>(0, 0, 400, 70, sdlManager_);
+    relicContainer_->setHorizontalLayout();
+    relicPanel_->addChild(relicContainer_);
 }void BingoUI::createHistoryPanel() {
     auto& config = GameConfig::getInstance();
     
@@ -275,8 +275,8 @@ void BingoUI::setUseRedrawCallback(UseRedrawCallback callback) {
     onUseRedraw_ = callback;
 }
 
-void BingoUI::setViewEnhancersCallback(ViewEnhancersCallback callback) {
-    onViewEnhancers_ = callback;
+void BingoUI::setViewRelicsCallback(ViewRelicsCallback callback) {
+    onViewRelics_ = callback;
 }
 
 void BingoUI::setViewNumberPoolCallback(ViewNumberPoolCallback callback) {
@@ -299,8 +299,8 @@ void BingoUI::setBoardCellCallback(BoardCellCallback callback) {
     onBoardCellClick_ = callback;
 }
 
-void BingoUI::setEnhancerClickCallback(EnhancerClickCallback callback) {
-    onEnhancerClick_ = callback;
+void BingoUI::setRelicClickCallback(RelicClickCallback callback) {
+    onRelicClick_ = callback;
 }
 
 void BingoUI::setSelectedCell(int row, int col) {
@@ -342,7 +342,7 @@ void BingoUI::updateUI() {
     updateDrawHistory();
     
     // Update relic display
-    updateEnhancerDisplay();
+    updateRelicDisplay();
     
     // Force layout refresh after all UI updates
     if (boardPanel_) {
@@ -454,55 +454,55 @@ void BingoUI::updateDrawHistory() {
     }
 }
 
-void BingoUI::updateEnhancerDisplay() {
-    if (!game_ || !enhancerContainer_) return;
+void BingoUI::updateRelicDisplay() {
+    if (!game_ || !relicContainer_) return;
     
-    auto enhancerManager = game_->getEnhancerManager();
-    if (!enhancerManager) return;
+    auto relicManager = game_->getRelicManager();
+    if (!relicManager) return;
     
-    // Clear existing enhancer buttons from container and vector
-    enhancerContainer_->clearChildren();
-    enhancerButtons_.clear();
+    // Clear existing relic buttons from container and vector
+    relicContainer_->clearChildren();
+    relicButtons_.clear();
     
-    // Get active enhancers - display all enhancers
-    const auto& enhancers = enhancerManager->getEnhancers();
+    // Get active relics - display all relics
+    const auto& relics = relicManager->getRelics();
     
-    for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
-        const auto& enhancer = enhancers[i];
+    for (size_t i = 0; i < relics.size() && i < 5; ++i) {
+        const auto& relic = relics[i];
         
-        // Create enhancer buttons to fit multiple buttons nicely
-        auto enhancerButton = std::make_shared<UIButton>(
-            enhancer->getName().substr(0, 6), // Show first 6 characters for compact display
-            0, 0, 80, 60, sdlManager_, // Compact size: 80x60 to fit up to 5 enhancers
-            [this, i]() { if (onEnhancerClick_) onEnhancerClick_(i); }
+        // Create relic buttons to fit multiple buttons nicely
+        auto relicButton = std::make_shared<UIButton>(
+            relic->getName().substr(0, 6), // Show first 6 characters for compact display
+            0, 0, 80, 60, sdlManager_, // Compact size: 80x60 to fit up to 5 relics
+            [this, i]() { if (onRelicClick_) onRelicClick_(i); }
         );
         
-        // Enhanced color coding based on enhancer type
+        // Enhanced color coding based on relic type
         SDL_Color bgColor = {100, 100, 200, 255}; // Default blue
         SDL_Color textColor = {255, 255, 255, 255}; // White text
         
-        if (enhancer->getName().find("Gold") != std::string::npos) {
+        if (relic->getName().find("Gold") != std::string::npos) {
             bgColor = {255, 215, 0, 255}; // Gold
             textColor = {0, 0, 0, 255};   // Black text for gold background
-        } else if (enhancer->getName().find("Lucky") != std::string::npos) {
+        } else if (relic->getName().find("Lucky") != std::string::npos) {
             bgColor = {50, 255, 50, 255}; // Bright green
             textColor = {0, 0, 0, 255};   // Black text for green background
-        } else if (enhancer->getName().find("Score") != std::string::npos) {
+        } else if (relic->getName().find("Score") != std::string::npos) {
             bgColor = {255, 100, 100, 255}; // Red
-        } else if (enhancer->getName().find("Multiplier") != std::string::npos) {
+        } else if (relic->getName().find("Multiplier") != std::string::npos) {
             bgColor = {200, 100, 255, 255}; // Purple
         }
         
-        enhancerButton->setColors(bgColor, textColor, {50, 50, 50, 255});
+        relicButton->setColors(bgColor, textColor, {50, 50, 50, 255});
         
         // Add to container and track in vector
-        enhancerContainer_->addChild(enhancerButton);
-        enhancerButtons_.push_back(enhancerButton);
+        relicContainer_->addChild(relicButton);
+        relicButtons_.push_back(relicButton);
     }
     
     // Trigger layout update
-    if (enhancerContainer_) {
-        enhancerContainer_->layout();
+    if (relicContainer_) {
+        relicContainer_->layout();
     }
 }
 
@@ -513,23 +513,23 @@ void BingoUI::updateTooltip() {
     // Only show tooltip in relic area (avoid Floor-Stage display at top)
     // Relic panel is at position (280, 65) with size (420, 75) for relic container
     if (mouseX_ >= 280 && mouseX_ <= 700 && mouseY_ >= 65 && mouseY_ <= 140) {
-        if (game_ && game_->getEnhancerManager()) {
-            const auto& enhancers = game_->getEnhancerManager()->getEnhancers();
+        if (game_ && game_->getRelicManager()) {
+            const auto& relics = game_->getRelicManager()->getRelics();
             
             // Calculate which relic button the mouse is over
             // Updated for compact 80x60 buttons with horizontal layout
-            int enhancerStartX = 290; // Start position with padding
-            int enhancerWidth = 80;   // Each relic button width (matching button size)
-            int enhancerSpacing = 5;  // Spacing between buttons
+            int relicStartX = 290; // Start position with padding
+            int relicWidth = 80;   // Each relic button width (matching button size)
+            int relicSpacing = 5;  // Spacing between buttons
             
-            for (size_t i = 0; i < enhancers.size() && i < 5; ++i) {
-                int blockX = enhancerStartX + i * (enhancerWidth + enhancerSpacing);
+            for (size_t i = 0; i < relics.size() && i < 5; ++i) {
+                int blockX = relicStartX + i * (relicWidth + relicSpacing);
                 int blockY = 75; // Y position of relic buttons (below Floor-Stage display)
                 
-                if (mouseX_ >= blockX && mouseX_ <= blockX + enhancerWidth &&
+                if (mouseX_ >= blockX && mouseX_ <= blockX + relicWidth &&
                     mouseY_ >= blockY && mouseY_ <= blockY + 60) { // Height matches button height
                     showingTooltip_ = true;
-                    tooltipText_ = enhancers[i]->getName() + "\n" + enhancers[i]->getDescription();
+                    tooltipText_ = relics[i]->getName() + "\n" + relics[i]->getDescription();
                     break;
                 }
             }

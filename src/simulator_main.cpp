@@ -17,13 +17,13 @@ void printUsage() {
     std::cout << "  --draw-cost <num>           Cost per extra draw (default: 10)\n";
     std::cout << "  --no-coins                  Disable coin system simulation\n";
     std::cout << "  -c, --config <file>         Load configuration from JSON file\n";
-    std::cout << "  -e, --enhancers <types>     Simulate with enhancers (comma-separated)\n";
+    std::cout << "  -e, --relics <types>     Simulate with relics (comma-separated)\n";
     std::cout << "  -p, --patterns <types>      Analyze specific patterns (comma-separated)\n";
     std::cout << "  -o, --output <file>         Save results to file\n";
     std::cout << "  -v, --verbose               Enable detailed output\n";
     std::cout << "  -b, --benchmark             Run performance benchmark\n";
     std::cout << "  --compare-patterns          Compare all pattern types\n";
-    std::cout << "  --compare-enhancers         Compare enhancer combinations\n";
+    std::cout << "  --compare-relics         Compare relic combinations\n";
     std::cout << "  -h, --help                  Show this help message\n\n";
     
     std::cout << "Pattern Types (short/full names):\n";
@@ -40,7 +40,7 @@ void printUsage() {
     std::cout << "Examples:\n";
     std::cout << "  BingoSimulator -n 50000 -t 15\n";
     std::cout << "  BingoSimulator -p horizontal,vertical,diagonal -o results.json\n";
-    std::cout << "  BingoSimulator -e GoldCoin,LuckyStar --compare-enhancers\n";
+    std::cout << "  BingoSimulator -e GoldCoin,LuckyStar --compare-relics\n";
     std::cout << "  BingoSimulator -c config/simulation.json --verbose\n";
 }
 
@@ -138,12 +138,12 @@ void runPatternComparison(BingoSimulator& simulator, int numSimulations) {
     }
 }
 
-void runEnhancerComparison(BingoSimulator& simulator, int numSimulations) {
+void runRelicComparison(BingoSimulator& simulator, int numSimulations) {
     std::cout << "\n=== ENHANCER COMPARISON ANALYSIS ===\n";
     
-    std::vector<std::vector<std::string>> enhancerCombinations = {
-        {},                                    // No enhancers (baseline)
-        {"GoldCoin"},                         // Single enhancers
+    std::vector<std::vector<std::string>> relicCombinations = {
+        {},                                    // No relics (baseline)
+        {"GoldCoin"},                         // Single relics
         {"LuckyStar"},
         {"MultiplierMirror"},
         {"GoldCoin", "LuckyStar"},           // Popular combinations
@@ -152,9 +152,9 @@ void runEnhancerComparison(BingoSimulator& simulator, int numSimulations) {
         {"GoldCoin", "LuckyStar", "MultiplierMirror"} // Triple combination
     };
     
-    std::cout << "\nTesting " << enhancerCombinations.size() << " enhancer combinations...\n";
+    std::cout << "\nTesting " << relicCombinations.size() << " relic combinations...\n";
     
-    auto results = simulator.compareEnhancerEffects(enhancerCombinations);
+    auto results = simulator.compareEnhancerEffects(relicCombinations);
     
     std::cout << "\nEnhancer Comparison Results:\n";
     std::cout << std::setw(30) << "Combination"
@@ -170,13 +170,13 @@ void runEnhancerComparison(BingoSimulator& simulator, int numSimulations) {
         const auto& result = results[i];
         
         std::string combinationName;
-        if (enhancerCombinations[i].empty()) {
+        if (relicCombinations[i].empty()) {
             combinationName = "None (Baseline)";
         } else {
             combinationName = "";
-            for (size_t j = 0; j < enhancerCombinations[i].size(); ++j) {
+            for (size_t j = 0; j < relicCombinations[i].size(); ++j) {
                 if (j > 0) combinationName += "+";
-                combinationName += enhancerCombinations[i][j];
+                combinationName += relicCombinations[i][j];
             }
         }
         
@@ -212,7 +212,7 @@ int main(int argc, char* argv[]) {
     bool benchmark = false;
     bool comparePatterns = false;
     bool compareEnhancers = false;
-    std::vector<std::string> enhancerTypes;
+    std::vector<std::string> relicTypes;
     std::vector<std::string> patternTypes;
     
     // Parse command line arguments
@@ -243,9 +243,9 @@ int main(int argc, char* argv[]) {
                 configFile = argv[++i];
             }
         }
-        else if (arg == "-e" || arg == "--enhancers") {
+        else if (arg == "-e" || arg == "--relics") {
             if (i + 1 < argc) {
-                enhancerTypes = splitString(argv[++i], ',');
+                relicTypes = splitString(argv[++i], ',');
                 config.simulateEnhancers = true;
             }
         }
@@ -269,14 +269,18 @@ int main(int argc, char* argv[]) {
         else if (arg == "--compare-patterns") {
             comparePatterns = true;
         }
-        else if (arg == "--compare-enhancers") {
+        else if (arg == "--compare-relics") {
             compareEnhancers = true;
         }
     }
+
+    if (verbose) {
+        std::cout << "Verbose mode enabled. Detailed logs will be shown.\n";
+    }
     
-    // Setup enhancer types
-    if (!enhancerTypes.empty()) {
-        config.enhancerTypes = enhancerTypes;
+    // Setup relic types
+    if (!relicTypes.empty()) {
+        config.relicTypes = relicTypes;
     }
     
     // Setup pattern types
@@ -316,9 +320,9 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     
-    // Run enhancer comparison
+    // Run relic comparison
     if (compareEnhancers) {
-        runEnhancerComparison(simulator, config.numSimulations);
+        runRelicComparison(simulator, config.numSimulations);
         return 0;
     }
     

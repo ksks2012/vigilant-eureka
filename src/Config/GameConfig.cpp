@@ -99,21 +99,21 @@ int GameConfig::getBingoRangeMax(char column) const {
     return getIntFromConfig(path, 75);
 }
 
-// Enhancer settings
+// Relic settings
 int GameConfig::getGoldCoinBonus() const {
-    return getIntFromConfig("enhancers.gold_coin.bonus_points", 30);
+    return getIntFromConfig("relics.gold_coin.bonus_points", 30);
 }
 
 float GameConfig::getLuckyStarMultiplier() const {
-    return getFloatFromConfig("enhancers.lucky_star.bonus_multiplier", 0.1f);
+    return getFloatFromConfig("relics.lucky_star.bonus_multiplier", 0.1f);
 }
 
 int GameConfig::getLuckyStarBonus() const {
-    return getIntFromConfig("enhancers.lucky_star.bonus_points", 3);
+    return getIntFromConfig("relics.lucky_star.bonus_points", 3);
 }
 
 float GameConfig::getMultiplierMirrorBonus() const {
-    return getFloatFromConfig("enhancers.multiplier_mirror.multiplier_bonus", 0.5f);
+    return getFloatFromConfig("relics.multiplier_mirror.multiplier_bonus", 0.5f);
 }
 
 // UI settings

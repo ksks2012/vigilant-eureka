@@ -36,7 +36,7 @@ public:
     int getBingoRangeMin(char column) const; // B, I, N, G, O
     int getBingoRangeMax(char column) const;
     
-    // Enhancer settings
+    // Relic settings
     int getGoldCoinBonus() const;
     float getLuckyStarMultiplier() const;
     int getLuckyStarBonus() const;

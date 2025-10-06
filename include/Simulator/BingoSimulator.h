@@ -2,7 +2,7 @@
 
 #include "Game/BingoBoard.h"
 #include "Game/NumberDrawer.h" 
-#include "Items/EnhancerManager.h"
+#include "Items/RelicManager.h"
 #include "Config/GameConfig.h"
 #include <random>
 #include <vector>
@@ -46,8 +46,8 @@ struct SimulationConfig {
     bool useRandomBoards = true;
     std::vector<std::vector<int>> fixedBoard; // If not using random boards
     
-    // Enhancer effects simulation
-    std::vector<std::string> enhancerTypes;
+    // Relic effects simulation
+    std::vector<std::string> relicTypes;
     bool simulateEnhancers = false;
     
     // Pattern analysis settings
@@ -60,7 +60,7 @@ struct SimulationConfig {
     
     // Configuration file paths
     std::string configFilePath = "config/simulation_config.json";
-    std::string enhancerConfigPath = "config/enhancer_effects.json";
+    std::string relicConfigPath = "config/relic_effects.json";
 };
 
 struct PatternResult {
@@ -135,7 +135,7 @@ private:
     // Core components
     std::unique_ptr<BingoBoard> simulationBoard_;
     std::unique_ptr<NumberDrawer> numberDrawer_;
-    std::unique_ptr<EnhancerManager> enhancerManager_;
+    std::unique_ptr<RelicManager> relicManager_;
     
     // Random number generation
     std::mt19937 rng_;
@@ -179,10 +179,10 @@ public:
     std::vector<PatternResult> comparePatterns(const std::vector<PatternType>& patterns,
                                                int numSimulations = 10000);
     
-    // Enhancer effect analysis
-    SimulationResult simulateWithEnhancers(const std::vector<std::string>& enhancerTypes);
-    std::vector<SimulationResult> compareEnhancerEffects(
-        const std::vector<std::vector<std::string>>& enhancerCombinations);
+    // Relic effect analysis
+    SimulationResult simulateWithRelics(const std::vector<std::string>& relicTypes);
+    std::vector<SimulationResult> compareRelicEffects(
+        const std::vector<std::vector<std::string>>& relicCombinations);
     
     // Utility functions
     void printResults(const SimulationResult& result) const;
@@ -196,7 +196,7 @@ public:
 private:
     // Core simulation logic
     int runSingleSimulation();
-    int runSingleSimulationWithEnhancers();
+    int runSingleSimulationWithRelics();
     bool checkPatternCompletion(const std::vector<std::pair<int, int>>& pattern) const;
     
     // Board management

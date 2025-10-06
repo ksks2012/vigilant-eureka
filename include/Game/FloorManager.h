@@ -33,7 +33,7 @@ enum class VictoryCondition {
 struct StageRewards {
     int scoreBonus;
     int healthBonus;  // Now represents coin bonus
-    std::vector<std::string> enhancers;
+    std::vector<std::string> relics;
     std::vector<std::string> specialItems;
 };
 

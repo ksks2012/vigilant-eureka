@@ -8,7 +8,7 @@
 BingoGame::BingoGame()
     : playerBoard_(std::make_unique<BingoBoard>()),
       numberDrawer_(std::make_unique<NumberDrawer>()),
-      enhancerManager_(std::make_unique<EnhancerManager>()),
+      relicManager_(std::make_unique<RelicManager>()),
       floorManager_(std::make_unique<FloorManager>()),
       gameState_(GameState::MENU),
       currentRoomType_(RoomType::NORMAL_BATTLE),
@@ -39,11 +39,11 @@ void BingoGame::initialize() {
     }
     
     // Add some starting relics
-    auto goldCoin = enhancerManager_->createEnhancer("GoldCoin");
-    auto luckyStar = enhancerManager_->createEnhancer("LuckyStar");
+    auto goldCoin = relicManager_->createRelic("GoldCoin");
+    auto luckyStar = relicManager_->createRelic("LuckyStar");
     
-    if (goldCoin) enhancerManager_->addEnhancer(goldCoin);
-    if (luckyStar) enhancerManager_->addEnhancer(luckyStar);
+    if (goldCoin) relicManager_->addRelic(goldCoin);
+    if (luckyStar) relicManager_->addRelic(luckyStar);
 }
 
 void BingoGame::startNewGame() {
@@ -160,9 +160,9 @@ bool BingoGame::processNumberMatch(int number) {
     bool matched = playerBoard_->matchNumber(number);
     
     if (matched) {
-        // Process cell scoring through enhancers
+        // Process cell scoring through relics
         int baseScore = 10; // Base score per matched cell
-        int enhancedScore = enhancerManager_->processCellMatched(baseScore);
+        int enhancedScore = relicManager_->processCellMatched(baseScore);
         
         // Update total score
         currentScore_ += enhancedScore;
@@ -177,7 +177,7 @@ void BingoGame::nextTurn() {
     if (turnsRemaining_ > 0) {
         turnsRemaining_--;
     }
-    enhancerManager_->processTurnEnd();
+    relicManager_->processTurnEnd();
     
     if (turnsRemaining_ > 0) {
         std::cout << "Turn ended. " << turnsRemaining_ << " turns remaining.\n";
@@ -238,14 +238,14 @@ bool BingoGame::useRedraw() {
     return false;
 }
 
-bool BingoGame::addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer) {
-    if (!enhancer) {
+bool BingoGame::addRelic(std::shared_ptr<ScoreRelic> relic) {
+    if (!relic) {
         return false;
     }
     
-    bool success = enhancerManager_->addEnhancer(enhancer);
+    bool success = relicManager_->addRelic(relic);
     if (success) {
-        std::cout << "Added relic: " << enhancer->getName() << "\n";
+        std::cout << "Added relic: " << relic->getName() << "\n";
     } else {
         std::cout << "Cannot add relic - maximum limit reached!\n";
     }
@@ -253,28 +253,28 @@ bool BingoGame::addEnhancer(std::shared_ptr<ScoreEnhancer> enhancer) {
     return success;
 }
 
-bool BingoGame::removeEnhancer(size_t index) {
-    if (index >= enhancerManager_->getEnhancerCount()) {
+bool BingoGame::removeRelic(size_t index) {
+    if (index >= relicManager_->getRelicCount()) {
         return false;
     }
     
-    enhancerManager_->removeEnhancer(index);
+    relicManager_->removeRelic(index);
     return true;
 }
 
 void BingoGame::showShop() {
     std::cout << "\n=== RELIC SHOP ===\n";
     
-    auto shopEnhancers = enhancerManager_->generateShopEnhancers(3);
+    auto shopRelics = relicManager_->generateShopRelics(3);
     
-    for (size_t i = 0; i < shopEnhancers.size(); ++i) {
-        const auto& enhancer = shopEnhancers[i];
-        std::cout << (i + 1) << ". " << enhancer->getName() 
-                  << " - " << enhancer->getDescription()
-                  << " (Cost: " << enhancer->getCost() << ")\n";
+    for (size_t i = 0; i < shopRelics.size(); ++i) {
+        const auto& relic = shopRelics[i];
+        std::cout << (i + 1) << ". " << relic->getName() 
+                  << " - " << relic->getDescription()
+                  << " (Cost: " << relic->getCost() << ")\n";
     }
     
-    std::cout << "\nCurrent relics: " << enhancerManager_->getEnhancerCount() << "/5\n";
+    std::cout << "\nCurrent relics: " << relicManager_->getRelicCount() << "/5\n";
 }
 
 bool BingoGame::isGameOver() const {
@@ -402,9 +402,9 @@ void BingoGame::processLineCompletions() {
     for (const auto& line : newLines) {
         std::cout << "LINE COMPLETED: " << line.name << "!\n";
         
-        // Process line completion through enhancers
-        float enhancedMultiplier = enhancerManager_->processLineCompleted(line.multiplier);
-        int enhancedBonus = enhancerManager_->processLineBonus(line.scoreBonus);
+        // Process line completion through relics
+        float enhancedMultiplier = relicManager_->processLineCompleted(line.multiplier);
+        int enhancedBonus = relicManager_->processLineBonus(line.scoreBonus);
         
         std::cout << "Enhanced Multiplier: x" << enhancedMultiplier << ", Enhanced Bonus: +" << enhancedBonus << " points\n";
         
@@ -427,8 +427,8 @@ void BingoGame::checkGameEndConditions() {
     if (playerBoard_->isBingo()) {
         std::cout << "\n=== FULL BINGO ACHIEVED! ===\n";
         
-        // Apply full bingo bonus through enhancers
-        int fullBingoBonus = enhancerManager_->processLineBonus(500);
+        // Apply full bingo bonus through relics
+        int fullBingoBonus = relicManager_->processLineBonus(500);
         currentScore_ += fullBingoBonus;
         
         std::cout << "Full bingo bonus: " << fullBingoBonus << " points!\n";
@@ -465,15 +465,15 @@ void BingoGame::applyRoomEffects() {
             break;
             
         case RoomType::TREASURE:
-            // Extra enhancer
-            if (enhancerManager_->canAddEnhancer()) {
-                auto treasureEnhancer = enhancerManager_->createEnhancer("GoldCoin");
+            // Extra relic
+            if (relicManager_->canAddRelic()) {
+                auto treasureEnhancer = relicManager_->createRelic("GoldCoin");
                 if (treasureEnhancer) {
-                    enhancerManager_->addEnhancer(treasureEnhancer);
-                    std::cout << "Treasure Room: Found a " << treasureEnhancer->getName() << " enhancer!\n";
+                    relicManager_->addRelic(treasureEnhancer);
+                    std::cout << "Treasure Room: Found a " << treasureEnhancer->getName() << " relic!\n";
                 }
             } else {
-                std::cout << "Treasure Room: Found treasure but no space for enhancers!\n";
+                std::cout << "Treasure Room: Found treasure but no space for relics!\n";
             }
             break;
     }
@@ -537,22 +537,22 @@ std::string BingoGame::getNumberPoolStatus() const {
     oss << "Progress: " << drawnCount << "/" << totalNumbers 
         << " (" << (drawnCount * 100 / totalNumbers) << "%)\n";
     
-    // Check for enhancer effects that might modify the pool
-    if (enhancerManager_) {
-        const auto& enhancers = enhancerManager_->getEnhancers();
+    // Check for relic effects that might modify the pool
+    if (relicManager_) {
+        const auto& relics = relicManager_->getRelics();
         bool hasPoolModifiers = false;
         
-        for (const auto& enhancer : enhancers) {
-            if (enhancer && (enhancer->getName() == "NumberDuplicator" || 
-                           enhancer->getName() == "NumberEraser" ||
-                           enhancer->getName() == "PoolShuffler")) {
+        for (const auto& relic : relics) {
+            if (relic && (relic->getName() == "NumberDuplicator" || 
+                          relic->getName() == "NumberEraser" ||
+                          relic->getName() == "PoolShuffler")) {
                 hasPoolModifiers = true;
                 break;
             }
         }
         
         if (hasPoolModifiers) {
-            oss << "\nNOTE: Active enhancers may affect number availability!\n";
+            oss << "\nNOTE: Active relics may affect number availability!\n";
         }
     }
     

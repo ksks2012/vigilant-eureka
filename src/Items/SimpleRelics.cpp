@@ -1,4 +1,4 @@
-#include "Items/SimpleEnhancers.h"
+#include "Items/SimpleRelics.h"
 #include "Game/BingoBoard.h"
 #include "Config/GameConfig.h"
 #include <iostream>
@@ -6,8 +6,8 @@
 
 // Gold Coin Implementation
 GoldCoin::GoldCoin()
-    : ScoreEnhancer("Gold Coin", "Matched cell gets bonus points",
-                    EnhancerType::SCORE_BOOST, EnhancerRarity::COMMON, 100) {
+    : ScoreRelic("Gold Coin", "Matched cell gets bonus points",
+                    RelicType::SCORE_BOOST, RelicRarity::COMMON, 100) {
 }
 
 int GoldCoin::onCellMatched(int baseScore) {
@@ -21,14 +21,14 @@ std::string GoldCoin::getEffectDescription() const {
     return "Matched cell +20 points";
 }
 
-std::shared_ptr<ScoreEnhancer> GoldCoin::clone() const {
+std::shared_ptr<ScoreRelic> GoldCoin::clone() const {
     return std::make_shared<GoldCoin>(*this);
 }
 
 // Multiplier Mirror Implementation
 MultiplierMirror::MultiplierMirror()
-    : ScoreEnhancer("Multiplier Mirror", "Current line multiplier bonus",
-                    EnhancerType::MULTIPLIER, EnhancerRarity::RARE, 200) {
+    : ScoreRelic("Multiplier Mirror", "Current line multiplier bonus",
+                    RelicType::MULTIPLIER, RelicRarity::RARE, 200) {
 }
 
 float MultiplierMirror::onLineCompleted(float multiplier) {
@@ -43,14 +43,14 @@ std::string MultiplierMirror::getEffectDescription() const {
     return "Line multiplier +0.5x";
 }
 
-std::shared_ptr<ScoreEnhancer> MultiplierMirror::clone() const {
+std::shared_ptr<ScoreRelic> MultiplierMirror::clone() const {
     return std::make_shared<MultiplierMirror>(*this);
 }
 
 // Lucky Star Implementation
 LuckyStar::LuckyStar()
-    : ScoreEnhancer("Lucky Star", "Provides additional score multipliers",
-                    EnhancerType::SCORE_BOOST, EnhancerRarity::COMMON, 120) {
+    : ScoreRelic("Lucky Star", "Provides additional score multipliers",
+                    RelicType::SCORE_BOOST, RelicRarity::COMMON, 120) {
 }
 
 int LuckyStar::onCellMatched(int baseScore) {
@@ -65,14 +65,14 @@ std::string LuckyStar::getEffectDescription() const {
     return "Matched cell +10% bonus";
 }
 
-std::shared_ptr<ScoreEnhancer> LuckyStar::clone() const {
+std::shared_ptr<ScoreRelic> LuckyStar::clone() const {
     return std::make_shared<LuckyStar>(*this);
 }
 
 // Line Gem Implementation
 LineGem::LineGem()
-    : ScoreEnhancer("Line Gem", "When matched, randomly fill 1 empty cell",
-                    EnhancerType::LINE_ASSIST, EnhancerRarity::RARE, 180) {
+    : ScoreRelic("Line Gem", "When matched, randomly fill 1 empty cell",
+                    RelicType::LINE_ASSIST, RelicRarity::RARE, 180) {
 }
 
 int LineGem::onCellMatched(int baseScore) {
@@ -85,14 +85,14 @@ std::string LineGem::getEffectDescription() const {
     return "Fill 1 random empty cell";
 }
 
-std::shared_ptr<ScoreEnhancer> LineGem::clone() const {
+std::shared_ptr<ScoreRelic> LineGem::clone() const {
     return std::make_shared<LineGem>(*this);
 }
 
 // Score Bomb Implementation
 ScoreBomb::ScoreBomb()
-    : ScoreEnhancer("Score Bomb", "Gets 50 points but destroys this cell",
-                    EnhancerType::SPECIAL, EnhancerRarity::RARE, 150), hasExploded_(false) {
+    : ScoreRelic("Score Bomb", "Gets 50 points but destroys this cell",
+                    RelicType::SPECIAL, RelicRarity::RARE, 150), hasExploded_(false) {
 }
 
 int ScoreBomb::onCellMatched(int /*baseScore*/) {
@@ -108,14 +108,14 @@ std::string ScoreBomb::getEffectDescription() const {
     return "50 points (destroys cell)";
 }
 
-std::shared_ptr<ScoreEnhancer> ScoreBomb::clone() const {
+std::shared_ptr<ScoreRelic> ScoreBomb::clone() const {
     return std::make_shared<ScoreBomb>(*this);
 }
 
 // Wild Card Implementation
 WildCard::WildCard()
-    : ScoreEnhancer("Wild Card", "Match any number, get 10-30 random points",
-                    EnhancerType::SPECIAL, EnhancerRarity::EPIC, 250) {
+    : ScoreRelic("Wild Card", "Match any number, get 10-30 random points",
+                    RelicType::SPECIAL, RelicRarity::EPIC, 250) {
 }
 
 int WildCard::onCellMatched(int /*baseScore*/) {
@@ -132,14 +132,14 @@ std::string WildCard::getEffectDescription() const {
     return "Match any number, 10-30 points";
 }
 
-std::shared_ptr<ScoreEnhancer> WildCard::clone() const {
+std::shared_ptr<ScoreRelic> WildCard::clone() const {
     return std::make_shared<WildCard>(*this);
 }
 
 // Double Cell Implementation
 DoubleCell::DoubleCell()
-    : ScoreEnhancer("Double Cell", "Matched cell score x2",
-                    EnhancerType::MULTIPLIER, EnhancerRarity::RARE, 160) {
+    : ScoreRelic("Double Cell", "Matched cell score x2",
+                    RelicType::MULTIPLIER, RelicRarity::RARE, 160) {
 }
 
 int DoubleCell::onCellMatched(int baseScore) {
@@ -152,14 +152,14 @@ std::string DoubleCell::getEffectDescription() const {
     return "Matched cell score x2";
 }
 
-std::shared_ptr<ScoreEnhancer> DoubleCell::clone() const {
+std::shared_ptr<ScoreRelic> DoubleCell::clone() const {
     return std::make_shared<DoubleCell>(*this);
 }
 
 // Line Accelerator Implementation
 LineAccelerator::LineAccelerator()
-    : ScoreEnhancer("Line Accelerator", "After completing line, draw extra number",
-                    EnhancerType::SPECIAL, EnhancerRarity::EPIC, 300) {
+    : ScoreRelic("Line Accelerator", "After completing line, draw extra number",
+                    RelicType::SPECIAL, RelicRarity::EPIC, 300) {
 }
 
 float LineAccelerator::onLineCompleted(float multiplier) {
@@ -172,14 +172,14 @@ std::string LineAccelerator::getEffectDescription() const {
     return "Line completion draws extra number";
 }
 
-std::shared_ptr<ScoreEnhancer> LineAccelerator::clone() const {
+std::shared_ptr<ScoreRelic> LineAccelerator::clone() const {
     return std::make_shared<LineAccelerator>(*this);
 }
 
 // Stabilizer Implementation
 Stabilizer::Stabilizer()
-    : ScoreEnhancer("Stabilizer", "Can hold +1 extra number (max 3)",
-                    EnhancerType::SPECIAL, EnhancerRarity::RARE, 200) {
+    : ScoreRelic("Stabilizer", "Can hold +1 extra number (max 3)",
+                    RelicType::SPECIAL, RelicRarity::RARE, 200) {
 }
 
 void Stabilizer::onTurnStart() {
@@ -191,14 +191,14 @@ std::string Stabilizer::getEffectDescription() const {
     return "Hold capacity +1 (max 3)";
 }
 
-std::shared_ptr<ScoreEnhancer> Stabilizer::clone() const {
+std::shared_ptr<ScoreRelic> Stabilizer::clone() const {
     return std::make_shared<Stabilizer>(*this);
 }
 
 // Full Board Core Implementation
 FullBoardCore::FullBoardCore()
-    : ScoreEnhancer("Full Board Core", "Full bingo gets +200 bonus",
-                    EnhancerType::SCORE_BOOST, EnhancerRarity::EPIC, 400) {
+    : ScoreRelic("Full Board Core", "Full bingo gets +200 bonus",
+                    RelicType::SCORE_BOOST, RelicRarity::EPIC, 400) {
 }
 
 int FullBoardCore::onLineBonus(int bonus) {
@@ -213,6 +213,6 @@ std::string FullBoardCore::getEffectDescription() const {
     return "Full bingo +200 bonus";
 }
 
-std::shared_ptr<ScoreEnhancer> FullBoardCore::clone() const {
+std::shared_ptr<ScoreRelic> FullBoardCore::clone() const {
     return std::make_shared<FullBoardCore>(*this);
 }

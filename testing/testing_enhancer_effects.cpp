@@ -3,24 +3,24 @@
 #include <iostream>
 
 int main() {
-    std::cout << "Testing Number Pool Status with enhancer effects...\n";
+    std::cout << "Testing Number Pool Status with relic effects...\n";
     
     BingoGame game;
     game.initialize();
     game.startNewGame();
     
-    // Simulate enhancer effects by manually modifying number pool
+    // Simulate relic effects by manually modifying number pool
     auto* drawer = game.getNumberDrawer();
     
     std::cout << "\n=== INITIAL STATE ===\n";
     std::cout << game.getNumberPoolStatus();
     
-    // Test removing a number (like an enhancer effect)
+    // Test removing a number (like an relic effect)
     drawer->removeNumber(50);
     std::cout << "\n=== AFTER SIMULATING 'NumberEraser' ENHANCER (removed 50) ===\n";
     std::cout << game.getNumberPoolStatus();
     
-    // Test adding a duplicate number (like NumberDuplicator enhancer)
+    // Test adding a duplicate number (like NumberDuplicator relic)
     drawer->addNumber(25);
     drawer->addNumber(25); // Try to add duplicate
     std::cout << "\n=== AFTER SIMULATING 'NumberDuplicator' ENHANCER (tried to add 25 twice) ===\n";

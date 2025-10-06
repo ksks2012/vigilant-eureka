@@ -13,7 +13,7 @@ using json = nlohmann::json;
 BingoSimulator::BingoSimulator() 
     : simulationBoard_(std::make_unique<BingoBoard>()),
       numberDrawer_(std::make_unique<NumberDrawer>()),
-      enhancerManager_(std::make_unique<EnhancerManager>()),
+      relicManager_(std::make_unique<RelicManager>()),
       rng_(std::random_device{}()),
       boardDist_(1, 75) {
     
@@ -60,12 +60,12 @@ bool BingoSimulator::loadConfig(const std::string& configPath) {
             config_.drawCost = configJson["drawCost"];
         }
         
-        // Parse enhancer settings
-        if (configJson.contains("enhancers")) {
-            config_.simulateEnhancers = configJson["enhancers"].get<bool>();
+        // Parse relic settings
+        if (configJson.contains("relics")) {
+            config_.simulateEnhancers = configJson["relics"].get<bool>();
         }
-        if (configJson.contains("enhancerTypes")) {
-            config_.enhancerTypes = configJson["enhancerTypes"].get<std::vector<std::string>>();
+        if (configJson.contains("relicTypes")) {
+            config_.relicTypes = configJson["relicTypes"].get<std::vector<std::string>>();
         }
         
         // Parse patterns to analyze
@@ -102,8 +102,8 @@ bool BingoSimulator::saveConfig(const std::string& configPath) const {
         configJson["simulateCoins"] = config_.simulateCoins;
         configJson["initialCoins"] = config_.initialCoins;
         configJson["drawCost"] = config_.drawCost;
-        configJson["enhancers"] = config_.simulateEnhancers;
-        configJson["enhancerTypes"] = config_.enhancerTypes;
+        configJson["relics"] = config_.simulateEnhancers;
+        configJson["relicTypes"] = config_.relicTypes;
         
         // Convert pattern types to strings
         std::vector<std::string> patternNames;
@@ -170,7 +170,7 @@ SimulationResult BingoSimulator::runSimulation(const SimulationConfig& config) {
         
         int finalScore;
         if (config.simulateEnhancers) {
-            finalScore = runSingleSimulationWithEnhancers();
+            finalScore = runSingleSimulationWithRelics();
         } else {
             finalScore = runSingleSimulation();
         }
@@ -406,15 +406,15 @@ int BingoSimulator::runSingleSimulation() {
     return totalScore;
 }
 
-int BingoSimulator::runSingleSimulationWithEnhancers() {
+int BingoSimulator::runSingleSimulationWithRelics() {
     generateRandomBoard();
     
-    // Setup enhancers based on config
-    enhancerManager_->clearEnhancers();
-    for (const auto& enhancerType : config_.enhancerTypes) {
-        auto enhancer = enhancerManager_->createEnhancer(enhancerType);
-        if (enhancer) {
-            enhancerManager_->addEnhancer(enhancer);
+    // Setup relics based on config
+    relicManager_->clearRelics();
+    for (const auto& relicType : config_.relicTypes) {
+        auto relic = relicManager_->createRelic(relicType);
+        if (relic) {
+            relicManager_->addRelic(relic);
         }
     }
     
@@ -443,13 +443,13 @@ int BingoSimulator::runSingleSimulationWithEnhancers() {
             }
         }
         
-        enhancerManager_->processTurnStart();
+        relicManager_->processTurnStart();
         
         int drawnNumber = numberDrawer_->drawNumber();
         
         if (simulationBoard_->matchNumber(drawnNumber)) {
             int baseScore = 10;
-            int enhancedScore = enhancerManager_->processCellMatched(baseScore);
+            int enhancedScore = relicManager_->processCellMatched(baseScore);
             totalScore += enhancedScore;
         }
         
@@ -461,19 +461,19 @@ int BingoSimulator::runSingleSimulationWithEnhancers() {
         auto newLines = simulationBoard_->checkForNewLines();
         for (const auto& line : newLines) {
             int lineBonus = 50;
-            int enhancedBonus = enhancerManager_->processLineBonus(lineBonus);
+            int enhancedBonus = relicManager_->processLineBonus(lineBonus);
             totalScore += enhancedBonus;
         }
         
         // Check for full house
         if (simulationBoard_->isBingo()) {
             int fullHouseBonus = 500;
-            int enhancedBonus = enhancerManager_->processLineBonus(fullHouseBonus);
+            int enhancedBonus = relicManager_->processLineBonus(fullHouseBonus);
             totalScore += enhancedBonus;
             break;
         }
         
-        enhancerManager_->processTurnEnd();
+        relicManager_->processTurnEnd();
     }
     
     // Store coins spent for statistics
@@ -682,21 +682,21 @@ double BingoSimulator::benchmarkSimulation(int numSimulations) {
     return numSimulations / seconds;
 }
 
-SimulationResult BingoSimulator::simulateWithEnhancers(const std::vector<std::string>& enhancerTypes) {
+SimulationResult BingoSimulator::simulateWithRelics(const std::vector<std::string>& relicTypes) {
     SimulationConfig tempConfig = config_;
     tempConfig.simulateEnhancers = true;
-    tempConfig.enhancerTypes = enhancerTypes;
+    tempConfig.relicTypes = relicTypes;
     
     return runSimulation(tempConfig);
 }
 
-std::vector<SimulationResult> BingoSimulator::compareEnhancerEffects(
-    const std::vector<std::vector<std::string>>& enhancerCombinations) {
+std::vector<SimulationResult> BingoSimulator::compareRelicEffects(
+    const std::vector<std::vector<std::string>>& relicCombinations) {
     
     std::vector<SimulationResult> results;
     
-    for (const auto& combination : enhancerCombinations) {
-        std::cout << "Testing enhancer combination: ";
+    for (const auto& combination : relicCombinations) {
+        std::cout << "Testing relic combination: ";
         if (combination.empty()) {
             std::cout << "None (baseline)";
         } else {
@@ -707,7 +707,7 @@ std::vector<SimulationResult> BingoSimulator::compareEnhancerEffects(
         }
         std::cout << std::endl;
         
-        SimulationResult result = simulateWithEnhancers(combination);
+        SimulationResult result = simulateWithRelics(combination);
         results.push_back(result);
     }
     

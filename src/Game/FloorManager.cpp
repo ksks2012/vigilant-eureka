@@ -122,8 +122,15 @@ bool FloorManager::loadStageData(const nlohmann::json& stageJson, Stage& stage) 
         stage.rewards.healthBonus = rewardsJson["health_bonus"]; // Now represents coin bonus
         
         stage.rewards.relics.clear();
-        for (const auto& relic : rewardsJson["relics"]) {
-            stage.rewards.relics.push_back(relic);
+        // Handle both 'relics' and 'enhancers' keys for backward compatibility
+        if (rewardsJson.contains("relics")) {
+            for (const auto& relic : rewardsJson["relics"]) {
+                stage.rewards.relics.push_back(relic);
+            }
+        } else if (rewardsJson.contains("enhancers")) {
+            for (const auto& enhancer : rewardsJson["enhancers"]) {
+                stage.rewards.relics.push_back(enhancer);
+            }
         }
         
         stage.rewards.specialItems.clear();

@@ -35,7 +35,7 @@ BingoGame::BingoGame()
 
 void BingoGame::initialize() {
     // Load floor configuration
-    if (!floorManager_->loadFloorsConfig()) {
+    if (!floorManager_->loadFloorsConfig("config/floors_config.json")) {
         std::cerr << "Warning: Failed to load floors configuration" << std::endl;
     }
     

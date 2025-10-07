@@ -99,25 +99,45 @@ bool FloorManager::loadFloorData(const nlohmann::json& floorJson, Floor& floor) 
 
 bool FloorManager::loadStageData(const nlohmann::json& stageJson, Stage& stage) {
     try {
+        // Check required fields first
+        if (!stageJson.contains("stage_id") || !stageJson.contains("type") || 
+            !stageJson.contains("name") || !stageJson.contains("description") ||
+            !stageJson.contains("victory_conditions") || !stageJson.contains("rewards")) {
+            std::cerr << "Missing required stage fields" << std::endl;
+            return false;
+        }
+        
         stage.stageId = stageJson["stage_id"];
         stage.type = parseStageType(stageJson["type"]);
         stage.name = stageJson["name"];
         stage.description = stageJson["description"];
-        stage.boardPersistence = stageJson["board_persistence"];
+        stage.boardPersistence = stageJson.value("board_persistence", true);
         
         // Load victory conditions
         const auto& victoryJson = stageJson["victory_conditions"];
+        if (!victoryJson.contains("score_requirement") || !victoryJson.contains("turns_limit")) {
+            std::cerr << "Missing victory condition fields" << std::endl;
+            return false;
+        }
+        
         stage.victoryConditions.scoreRequirement = victoryJson["score_requirement"];
         stage.victoryConditions.turnsLimit = victoryJson["turns_limit"];
         
         stage.victoryConditions.alternativeConditions.clear();
-        for (const auto& conditionStr : victoryJson["alternative_conditions"]) {
-            VictoryCondition condition = parseVictoryCondition(conditionStr);
-            stage.victoryConditions.alternativeConditions.push_back(condition);
+        if (victoryJson.contains("alternative_conditions")) {
+            for (const auto& conditionStr : victoryJson["alternative_conditions"]) {
+                VictoryCondition condition = parseVictoryCondition(conditionStr);
+                stage.victoryConditions.alternativeConditions.push_back(condition);
+            }
         }
         
         // Load rewards
         const auto& rewardsJson = stageJson["rewards"];
+        if (!rewardsJson.contains("score_bonus") || !rewardsJson.contains("health_bonus")) {
+            std::cerr << "Missing reward fields" << std::endl;
+            return false;
+        }
+        
         stage.rewards.scoreBonus = rewardsJson["score_bonus"];
         stage.rewards.healthBonus = rewardsJson["health_bonus"]; // Now represents coin bonus
         
@@ -134,8 +154,10 @@ bool FloorManager::loadStageData(const nlohmann::json& stageJson, Stage& stage) 
         }
         
         stage.rewards.specialItems.clear();
-        for (const auto& item : rewardsJson["special_items"]) {
-            stage.rewards.specialItems.push_back(item);
+        if (rewardsJson.contains("special_items")) {
+            for (const auto& item : rewardsJson["special_items"]) {
+                stage.rewards.specialItems.push_back(item);
+            }
         }
         
         // Load boss effects (if exists)

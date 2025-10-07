@@ -187,7 +187,7 @@ TurnEffect TurnEffectFactory::createEffect(const std::string& effectId,
     const auto& config = effectConfigs_["turn_effects"][effectId];
     
     // Basic properties
-    effect.id = effectId;
+    effect.id = config.value("id", effectId);
     effect.name = config.value("name", effectId);
     effect.description = config.value("description", "");
     effect.duration = config.value("duration", 1);

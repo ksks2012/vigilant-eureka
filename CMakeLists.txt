@@ -51,6 +51,8 @@ target_include_directories(testing_floor_manager_json PRIVATE include)
 # Unit tests with Catch2
 set(TEST_SOURCES
     tests/test_main.cpp
+    tests/test_turn_manager.cpp
+    tests/test_floor_manager.cpp
     tests/test_bingo_board.cpp
     tests/test_number_drawer.cpp
     ${COMMON_GAME_SOURCES}

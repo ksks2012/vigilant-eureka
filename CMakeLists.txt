@@ -41,10 +41,12 @@ add_executable(BingoSimulator src/simulator_main.cpp src/Simulator/BingoSimulato
 # Testing executables
 add_executable(testing_json_turn_effects testing/testing_json_turn_effects.cpp ${COMMON_GAME_SOURCES})
 add_executable(testing_permanent_effects testing/testing_permanent_effects.cpp ${COMMON_GAME_SOURCES})
+add_executable(testing_floor_manager_json testing/testing_floor_manager_json.cpp ${COMMON_GAME_SOURCES})
 
 # Set include directories for testing executables
 target_include_directories(testing_json_turn_effects PRIVATE include)
 target_include_directories(testing_permanent_effects PRIVATE include)
+target_include_directories(testing_floor_manager_json PRIVATE include)
 
 # Compiler-specific options
 if(MSVC)

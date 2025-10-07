@@ -48,6 +48,19 @@ target_include_directories(testing_json_turn_effects PRIVATE include)
 target_include_directories(testing_permanent_effects PRIVATE include)
 target_include_directories(testing_floor_manager_json PRIVATE include)
 
+# Unit tests with Catch2
+set(TEST_SOURCES
+    tests/test_main.cpp
+    tests/test_bingo_board.cpp
+    tests/test_number_drawer.cpp
+    ${COMMON_GAME_SOURCES}
+)
+
+add_executable(unit_tests ${TEST_SOURCES})
+target_include_directories(unit_tests PRIVATE include lib)
+
+# Catch2 configuration handled in test_main.cpp
+
 # Compiler-specific options
 if(MSVC)
     target_compile_definitions(BingoConsole PRIVATE _CRT_SECURE_NO_WARNINGS)

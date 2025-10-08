@@ -29,6 +29,9 @@ set(COMMON_GAME_SOURCES
     src/Items/ScoreRelic.cpp
     src/Items/RelicManager.cpp
     src/Items/SimpleRelics.cpp
+    src/Items/TriggerSystem.cpp
+    src/Items/CardManager.cpp
+    src/Items/EnhancedRelicManager.cpp
     src/Config/GameConfig.cpp
     src/Config/GameSaveManager.cpp
 )
@@ -43,10 +46,46 @@ add_executable(testing_json_turn_effects testing/testing_json_turn_effects.cpp $
 add_executable(testing_permanent_effects testing/testing_permanent_effects.cpp ${COMMON_GAME_SOURCES})
 add_executable(testing_floor_manager_json testing/testing_floor_manager_json.cpp ${COMMON_GAME_SOURCES})
 
+# Config checker test
+add_executable(config_checker_test src/config_checker_test.cpp src/Config/ConfigChecker.cpp)
+
+# UI config test
+add_executable(ui_config_test src/ui_config_test.cpp src/Config/GameConfig.cpp)
+
+# UI render test (SDL-based test for BingoCell and history rendering) - same config as EnhancedBingoSDL
+add_executable(ui_render_test src/ui_render_test.cpp 
+    ${COMMON_GAME_SOURCES} 
+    ${SDL_UI_SOURCES}
+    src/Items/TriggerSystem.cpp
+    src/Items/CardManager.cpp
+    src/Items/EnhancedRelicManager.cpp
+    src/Game/EnhancedBingoGame.cpp
+)
+target_include_directories(ui_render_test PRIVATE 
+    ${SDL2_INCLUDE_DIRS} 
+    ${SDL2_TTF_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/extracted_libs/ui_framework/include
+)
+target_link_libraries(ui_render_test 
+    ${SDL2_LIBRARIES} 
+    ${SDL2_TTF_LIBRARIES}
+    ui_framework
+)
+
+# Legacy relic configuration test
+add_executable(testing_legacy_relic_config testing/testing_legacy_relic_config.cpp 
+    src/Items/EnhancedRelicManager.cpp 
+    src/Items/TriggerSystem.cpp 
+    ${COMMON_GAME_SOURCES})
+target_include_directories(testing_legacy_relic_config PRIVATE include)
+
+add_executable(testing_phase2_system testing/testing_phase2_system.cpp src/Game/EnhancedBingoGame.cpp ${COMMON_GAME_SOURCES})
+
 # Set include directories for testing executables
 target_include_directories(testing_json_turn_effects PRIVATE include)
 target_include_directories(testing_permanent_effects PRIVATE include)
 target_include_directories(testing_floor_manager_json PRIVATE include)
+target_include_directories(testing_phase2_system PRIVATE include)
 
 # Unit tests with Catch2
 set(TEST_SOURCES
@@ -82,6 +121,16 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
     # Create SDL executable
     add_executable(BingoSDL src/main.cpp ${COMMON_GAME_SOURCES} ${SDL_UI_SOURCES})
     
+    # Create Enhanced SDL executable with Phase 2 features
+    add_executable(EnhancedBingoSDL src/enhanced_main.cpp 
+        ${COMMON_GAME_SOURCES} 
+        ${SDL_UI_SOURCES}
+        src/Items/TriggerSystem.cpp
+        src/Items/CardManager.cpp
+        src/Items/EnhancedRelicManager.cpp
+        src/Game/EnhancedBingoGame.cpp
+    )
+    
     # Configure SDL executable
     target_include_directories(BingoSDL PRIVATE 
         ${SDL2_INCLUDE_DIRS} 
@@ -90,6 +139,19 @@ if(SDL2_FOUND AND SDL2_TTF_FOUND)
     )
     
     target_link_libraries(BingoSDL 
+        UIFramework
+        ${SDL2_LIBRARIES}
+        ${SDL2_TTF_LIBRARIES}
+    )
+    
+    # Configure Enhanced SDL executable
+    target_include_directories(EnhancedBingoSDL PRIVATE 
+        ${SDL2_INCLUDE_DIRS} 
+        ${SDL2_TTF_INCLUDE_DIRS}
+        extracted_libs/ui_framework/include
+    )
+    
+    target_link_libraries(EnhancedBingoSDL 
         UIFramework
         ${SDL2_LIBRARIES}
         ${SDL2_TTF_LIBRARIES}

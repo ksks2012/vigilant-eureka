@@ -154,7 +154,7 @@ void runRelicComparison(BingoSimulator& simulator, int numSimulations) {
     
     std::cout << "\nTesting " << relicCombinations.size() << " relic combinations...\n";
     
-    auto results = simulator.compareEnhancerEffects(relicCombinations);
+    auto results = simulator.compareRelicEffects(relicCombinations);
     
     std::cout << "\nEnhancer Comparison Results:\n";
     std::cout << std::setw(30) << "Combination"

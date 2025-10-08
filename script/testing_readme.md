@@ -18,6 +18,8 @@ Where `test_name` can be:
 - `floor_board_preservation` - Test board preservation across floor transitions
 - `floor_display` - Test floor transition and display issues
 - `floor_inheritance` - Test floor inheritance functionality
+- `json_turn_effects` - Test JSON-driven turn effect system
+- `permanent_effects` - Test permanent effects for relic system
 - `number_pool` - Test number pool mechanics
 
 ### Examples
@@ -37,6 +39,17 @@ All test files are located in the `testing/` directory with the naming pattern `
 
 ## Build Directory
 Compiled test executables are stored in `build_tests/` directory.
+
+## Individual Test Scripts
+New dedicated scripts for specific testing scenarios:
+- `./script/testing_json_turn_effects.sh` - JSON-driven turn effect system testing
+- `./script/testing_permanent_effects.sh` - Permanent effects for relic system testing
+
+These scripts handle:
+- Automatic compilation with CMake
+- Configuration file management
+- Test execution with proper environment setup
+- Clear success/failure reporting
 
 ## Features
 - ✅ Automatic compilation with proper flags and includes
